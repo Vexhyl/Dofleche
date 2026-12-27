@@ -11,8 +11,7 @@ Ankama n'a pas confirmé que cet outil est autorisé : attends sa réponse avant
 2. Télécharge `Dofleche.zip` depuis la [dernière version](https://github.com/Vexhyl/Dofleche/releases/latest) et décompresse-le dans un dossier.
 
 Pour mettre à jour, lance `Updater.exe` dans ce même dossier : il télécharge la dernière version, la vérifie et remplace
-les fichiers en gardant tes réglages. Tant que le dépôt est privé, il faut être connecté avec
-[GitHub CLI](https://cli.github.com) (`gh auth login`).
+les fichiers en gardant tes réglages.
 
 ## Utilisation
 
