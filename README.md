@@ -4,9 +4,17 @@ Affiche une flèche vers la prochaine étape d'un itinéraire que tu as saisi. T
 
 Le programme ne lit ni l'écran, ni la mémoire, ni le réseau, et n'envoie ni clic ni touche au jeu.
 
+## Installation
+
+1. Installe le [.NET Desktop Runtime 11](https://dotnet.microsoft.com/download/dotnet/11.0) (x64) s'il n'est pas déjà là.
+2. Télécharge `Dofleche.zip` depuis la [dernière version](https://github.com/Vexhyl/Dofleche/releases/latest) et décompresse-le dans un dossier.
+
+Pour mettre à jour, lance `Updater.exe` dans ce même dossier : il télécharge la dernière version, la vérifie et remplace
+les fichiers en gardant tes réglages.
+
 ## Utilisation
 
-1. Lance `app\Dofleche.exe` (à compiler d'abord si tu as cloné le dépôt, voir « Développement »).
+1. Lance `Dofleche.exe`.
 2. Écris une position par ligne, par exemple `[4,-18] Zaap`. La première ligne est ta position de départ.
 3. Clique sur « Démarrer l'itinéraire ».
 
@@ -30,3 +38,6 @@ Il faut Windows et le SDK .NET 11.
 
     dotnet run --project tests
     dotnet publish src -c Release -o app
+    dotnet publish updater -c Release -o app
+
+Pour publier une version : augmente `Version` dans `Directory.Build.props`, commite, envoie sur GitHub, puis lance `publier.ps1`.

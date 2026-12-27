@@ -1,4 +1,7 @@
+using System.IO.Compression;
+using System.Security.Cryptography;
 using Dofleche;
+using Dofleche.Updater;
 
 var failed = 0;
 void Eq<T>(string name, T expected, T actual)
@@ -39,6 +42,59 @@ Eq("pas de dépassement", 2, r.Index);
 r.Back();
 Eq("retour depuis l'arrivée", 1, r.Index);
 Eq("index restauré borné", 2, new Route(r.Steps, 99).Index);
+
+Eq("version du tag", new Version(1, 2, 0), Installer.ParseVersion("v1.2"));
+Eq("version du fichier égale au tag", Installer.ParseVersion("v1.0.0"), Installer.ParseVersion("1.0.0.0"));
+Eq("1.10 plus récent que 1.9", true, Installer.ParseVersion("v1.10.0") > Installer.ParseVersion("v1.9.0"));
+Eq("version illisible", null, Installer.ParseVersion("abc"));
+
+var temp = Directory.CreateTempSubdirectory("dofleche-tests-").FullName;
+try
+{
+    string Zip(string name, params (string File, string Text)[] files)
+    {
+        var path = Path.Combine(temp, name);
+        using var zip = ZipFile.Open(path, ZipArchiveMode.Create);
+        foreach (var (file, text) in files)
+            using (var w = new StreamWriter(zip.CreateEntry(file).Open())) w.Write(text);
+        return path;
+    }
+    string App(string name)
+    {
+        var dir = Directory.CreateDirectory(Path.Combine(temp, name)).FullName;
+        foreach (var file in new[] { "Dofleche.exe", "Updater.exe", "z.dll" }) File.WriteAllText(Path.Combine(dir, file), "ancien");
+        File.WriteAllText(Path.Combine(dir, "reglages.json"), "mes réglages");
+        return dir;
+    }
+    string Read(string dir, string file) => File.ReadAllText(Path.Combine(dir, file));
+
+    var good = Zip("ok.zip", ("Dofleche.exe", "nouveau"), ("ajout.dll", "nouveau"), ("reglages.json", "écrasés"), ("z.dll", "nouveau"));
+    var hash = "sha256:" + Convert.ToHexString(SHA256.HashData(File.ReadAllBytes(good))).ToLowerInvariant();
+    Eq("empreinte correcte", true, Installer.HashMatches(good, hash));
+    Eq("empreinte fausse", false, Installer.HashMatches(good, "sha256:00"));
+
+    var a = App("a");
+    Installer.Apply(good, a);
+    Eq("fichier remplacé", "nouveau", Read(a, "Dofleche.exe"));
+    Eq("fichier ajouté", "nouveau", Read(a, "ajout.dll"));
+    Eq("réglages conservés", "mes réglages", Read(a, "reglages.json"));
+    Eq("aucun dossier temporaire", 0, Directory.GetDirectories(a).Length);
+
+    var b = App("b");
+    using (new FileStream(Path.Combine(b, "z.dll"), FileMode.Open, FileAccess.Read, FileShare.None))
+        try { Installer.Apply(good, b); Eq("fichier verrouillé signalé", true, false); }
+        catch (IOException) { Eq("fichier verrouillé signalé", true, true); }
+    Eq("retour arrière", "ancien", Read(b, "Dofleche.exe"));
+    Eq("ajout annulé", false, File.Exists(Path.Combine(b, "ajout.dll")));
+    Eq("rien ne traîne après échec", 0, Directory.GetDirectories(b).Length);
+
+    var c = App("c");
+    try { Installer.Apply(Zip("vide.zip", ("autre.txt", "x")), c); Eq("archive incomplète refusée", true, false); }
+    catch (UpdateException) { Eq("archive incomplète refusée", "ancien", Read(c, "Dofleche.exe")); }
+    try { Installer.Apply(Zip("piege.zip", ("../evade.txt", "x"), ("Dofleche.exe", "x")), c); Eq("chemin piégé refusé", true, false); }
+    catch (IOException) { Eq("chemin piégé refusé", false, File.Exists(Path.Combine(c, "evade.txt")) || Read(c, "Dofleche.exe") != "ancien"); }
+}
+finally { Directory.Delete(temp, true); }
 
 Console.WriteLine(failed == 0 ? "Tous les tests passent." : $"{failed} échec(s).");
 return failed;
