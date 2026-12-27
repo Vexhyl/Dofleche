@@ -3,7 +3,6 @@
 Affiche une flèche vers la prochaine étape d'un itinéraire que tu as saisi. Tu valides chaque étape toi-même.
 
 Le programme ne lit ni l'écran, ni la mémoire, ni le réseau, et n'envoie ni clic ni touche au jeu.
-Ankama n'a pas confirmé que cet outil est autorisé : attends sa réponse avant de l'utiliser avec Dofus.
 
 ## Utilisation
 
@@ -11,8 +10,7 @@ Ankama n'a pas confirmé que cet outil est autorisé : attends sa réponse avant
 2. Écris une position par ligne, par exemple `[4,-18] Zaap`. La première ligne est ta position de départ.
 3. Clique sur « Démarrer l'itinéraire ».
 
-Les raccourcis se changent dans l'onglet « Raccourcis » : toutes les touches (F13 à F24 comprises) et les boutons de souris,
-seuls ou avec Ctrl, Alt ou Maj. Une touche choisie ne marche plus ailleurs tant que Dofleche est ouvert,
+Les raccourcis se changent dans l'onglet « Raccourcis » seuls ou avec Ctrl, Alt ou Maj. Une touche choisie ne marche plus ailleurs tant que Dofleche est ouvert,
 sauf F12 et les boutons de souris, qui arrivent aussi au jeu.
 
 | Raccourci par défaut | Action |
