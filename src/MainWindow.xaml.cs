@@ -44,7 +44,7 @@ public partial class MainWindow : Window
         SetupKeyBox(NextKey, () => _settings.Next, v => _settings.Next = v);
         SetupKeyBox(PreviousKey, () => _settings.Previous, v => _settings.Previous = v);
         SetupKeyBox(ToggleKey, () => _settings.Toggle, v => _settings.Toggle = v);
-        SourceInitialized += (_, _) => WindowStyles.UseDarkTitleBar(new WindowInteropHelper(this).Handle);
+        SourceInitialized += (_, _) => DarkTitleBar.Apply(new WindowInteropHelper(this).Handle);
         Loaded += OnLoaded;
         Closing += OnClosing;
     }
