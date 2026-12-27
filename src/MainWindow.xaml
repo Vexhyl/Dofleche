@@ -64,6 +64,8 @@
                                     <CheckBox x:Name="OutlineBox" Content="Contour noir" Checked="Option_Changed" Unchecked="Option_Changed" />
                                     <CheckBox x:Name="ArrowOnlyBox" Content="Flèche seule, sans fond ni infos" Margin="0,12,0,0"
                                               Checked="Option_Changed" Unchecked="Option_Changed" />
+                                    <TextBlock Style="{StaticResource Hint}" FontSize="12" Margin="0,4,0,0"
+                                               Text="Le trajet (← 1   ↑ 2) reste affiché si l'étape est à plus d'une carte." />
                                     <CheckBox x:Name="MoveBox" Content="Déplacer la flèche à la souris" Margin="0,12,0,0"
                                               Checked="Move_Changed" Unchecked="Move_Changed" />
                                     <TextBlock Style="{StaticResource Hint}" FontSize="12" Margin="0,4,0,0"

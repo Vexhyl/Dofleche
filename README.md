@@ -27,9 +27,13 @@ sauf F12 et les boutons de souris, qui arrivent aussi au jeu.
 | Ctrl+F9 | Étape précédente |
 | Ctrl+F8 | Afficher / masquer la flèche |
 
+Quand tu cliques sur « Démarrer l'itinéraire », la commande pour aller à la première position (par exemple `/travel 4 -18`) est copiée
+dans le presse-papiers. Quand tu valides une étape, c'est celle de l'étape suivante. Il te reste à la coller dans le chat du jeu.
+
 La flèche donne la direction, sans tenir compte des obstacles. Le jeu doit être en fenêtré ou plein écran fenêtré.
 
 Dans l'onglet « Flèche », tu peux choisir la couleur, retirer le contour noir et cacher le fond et les infos (« Flèche seule »).
+Avec « Flèche seule », le trajet (par exemple `← 1   ↑ 2`) reste affiché si l'étape est à plus d'une carte.
 Le fond réapparaît pendant le déplacement, pour pouvoir attraper la flèche.
 
 ## Développement

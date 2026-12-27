@@ -9,8 +9,10 @@
                 </Path>
                 <TextBlock x:Name="Symbol" FontSize="64" Foreground="#6FDC8C" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Grid>
-            <StackPanel x:Name="Info">
-                <TextBlock x:Name="Distance" FontSize="20" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" />
+            <StackPanel>
+                <Border x:Name="DistanceHalo" HorizontalAlignment="Center">
+                    <TextBlock x:Name="Distance" FontSize="20" FontWeight="Bold" Foreground="White" />
+                </Border>
                 <TextBlock x:Name="Target" FontSize="16" Foreground="#FFC83D" HorizontalAlignment="Center" />
                 <TextBlock x:Name="Note" FontSize="13" Foreground="White" TextWrapping="Wrap" TextAlignment="Center" />
                 <TextBlock x:Name="Progress" FontSize="11" Foreground="#A8B0BD" HorizontalAlignment="Center" />

@@ -1,4 +1,4 @@
 <Project>
   <!-- Version commune à Dofleche et à Updater, lue par l'outil de mise à jour -->
-  <PropertyGroup><Version>1.0.0</Version></PropertyGroup>
+  <PropertyGroup><Version>1.1.0</Version></PropertyGroup>
 </Project>

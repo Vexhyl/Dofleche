@@ -5,12 +5,18 @@ namespace Dofleche;
 public sealed record Step(int X, int Y, string Note)
 {
     public override string ToString() => $"[{X},{Y}]";
+
+    /// <summary>Commande à coller dans le chat du jeu, sans la note.</summary>
+    public string TravelCommand => $"/travel {X} {Y}";
 }
 
 /// <summary>Écart entre deux cartes. Dans Dofus, X augmente vers l'est et Y vers le sud.</summary>
 public readonly record struct Heading(int Dx, int Dy)
 {
     public bool IsZero => Dx == 0 && Dy == 0;
+
+    /// <summary>Nombre de cartes à traverser, sans compter les détours.</summary>
+    public int Distance => Math.Abs(Dx) + Math.Abs(Dy);
 
     /// <summary>Rotation horaire en degrés d'une flèche dessinée vers la droite.</summary>
     public double Angle => Math.Atan2(Dy, Dx) * 180 / Math.PI;

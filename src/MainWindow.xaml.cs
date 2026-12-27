@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -79,18 +80,19 @@ public partial class MainWindow : Window
         _overlay.Top = Math.Clamp(_overlay.Top, top, top + SystemParameters.VirtualScreenHeight - 100);
     }
 
-    private void StartRoute(int index)
+    private bool StartRoute(int index)
     {
         var (steps, errors) = RouteParser.Parse(RouteBox.Text);
         if (errors.Count > 0)
         {
             SetStatus(string.Join("\n", errors.Take(3)), error: true);
-            return;
+            return false;
         }
         _route = new Route(steps, index);
         _settings.RouteText = RouteBox.Text;
         _overlay.Show();
         Refresh();
+        return true;
     }
 
     private void Refresh()
@@ -108,7 +110,27 @@ public partial class MainWindow : Window
             : $"Itinéraire terminé en {_route.Current}.");
     }
 
-    private void Next() { _route?.Advance(); Refresh(); }
+    private void Next()
+    {
+        if (_route is null || _route.Finished) return;
+        _route.Advance();
+        Refresh();
+        if (_route.Target is { } target) CopyTravel(target);
+    }
+
+    private void CopyTravel(Step target)
+    {
+        try
+        {
+            Clipboard.SetDataObject(target.TravelCommand, copy: true);
+            SetStatus($"{Status.Text}\nCopié : {target.TravelCommand}");
+        }
+        catch (ExternalException) // une autre application occupe le presse-papiers
+        {
+            SetStatus($"{Status.Text}\nPresse-papiers occupé : {target.TravelCommand} n'a pas été copié.", error: true);
+        }
+    }
+
     private void Previous() { _route?.Back(); Refresh(); }
 
     private void Toggle()
@@ -272,7 +294,11 @@ public partial class MainWindow : Window
         ApplyLook();
     }
 
-    private void Start_Click(object sender, RoutedEventArgs e) => StartRoute(0);
+    private void Start_Click(object sender, RoutedEventArgs e)
+    {
+        if (StartRoute(0)) CopyTravel(_route!.Current);
+    }
+
     private void Next_Click(object sender, RoutedEventArgs e) => Next();
     private void Previous_Click(object sender, RoutedEventArgs e) => Previous();
     private void Toggle_Click(object sender, RoutedEventArgs e) => Toggle();

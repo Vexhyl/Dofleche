@@ -17,6 +17,7 @@ foreach (var s in new[] { "[4,-18]", "4,-18", "4 -18", "/travel 4 -18", " [ 4 ; 
     Eq($"format '{s.Trim()}'", new Step(4, -18, ""), st[0]);
 }
 Eq("note", "Zaap", RouteParser.Parse("[4,-18] - Zaap\n0,0").Steps[0].Note);
+Eq("commande sans la note", "/travel 4 -18", RouteParser.Parse("[4,-18] - Zaap 12\n0,0").Steps[0].TravelCommand);
 Eq("commentaires et vides ignorés", 2, RouteParser.Parse("# titre\n\n1,2\n3,4\n").Steps.Count);
 Eq("numéro de ligne en erreur", "Ligne 2 illisible : abc", RouteParser.Parse("1,2\nabc\n3,4").Errors[0]);
 foreach (var s in new[] { "4,-18.5", "4", "4,", "1234,5", "4,1234" })
@@ -28,6 +29,7 @@ Eq("sud", 90.0, new Heading(0, 3).Angle);
 Eq("nord", -90.0, new Heading(0, -3).Angle);
 Eq("ouest", 180.0, new Heading(-3, 0).Angle);
 Eq("nord-est", -45.0, new Heading(2, -2).Angle);
+Eq("distance en diagonale", 3, new Heading(-1, -2).Distance);
 Eq("texte", "→ 3   ↑ 2", new Heading(3, -2).Text);
 
 var r = new Route(RouteParser.Parse("4,-18\n7,-18\n7,-15").Steps);
