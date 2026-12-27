@@ -23,7 +23,7 @@ public partial class MainWindow : Window
     private readonly OverlayWindow _overlay;
     private readonly bool _ready;
     private Hotkeys? _hotkeys;
-    private LineHighlight? _highlight;
+    private StepMarks? _marks;
     private Route? _route;
     private bool _hotkeysOk;
 
@@ -55,8 +55,8 @@ public partial class MainWindow : Window
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
-        _highlight = new LineHighlight(RouteBox, (Brush)FindResource("Accent"));
-        AdornerLayer.GetAdornerLayer(RouteBox)!.Add(_highlight);
+        _marks = new StepMarks(RouteBox, (Brush)FindResource("Accent"), (Brush)FindResource("Muted"));
+        AdornerLayer.GetAdornerLayer(RouteBox)!.Add(_marks);
         RouteBox.TextChanged += (_, _) => HighlightStep(scroll: false);
         _overlay.Left = _settings.Left ?? (SystemParameters.PrimaryScreenWidth - 180) / 2;
         _overlay.Top = _settings.Top ?? 40;
@@ -121,7 +121,7 @@ public partial class MainWindow : Window
     private void HighlightStep(bool scroll)
     {
         var line = _route is null ? null : RouteParser.LineOf(RouteBox.Text, _route.Index, _route.Current);
-        _highlight?.Show(line);
+        _marks?.Show(line);
         if (scroll && line is { } shown && shown < RouteBox.LineCount) RouteBox.ScrollToLine(shown);
     }
 

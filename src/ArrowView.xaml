@@ -11,6 +11,8 @@
                 <Viewbox x:Name="MountBox"><local:MountHead x:Name="Mount" /></Viewbox>
                 <local:OutlinedText x:Name="Symbol" Size="64" Fill="#6FDC8C" HorizontalAlignment="Center" VerticalAlignment="Center" />
             </Grid>
+            <!-- « Flèche seule » : rang parmi les déplacements qui se suivent dans la même direction -->
+            <local:OutlinedText x:Name="Streak" Size="16" Bold="True" Opacity="0.65" />
             <local:OutlinedText x:Name="Distance" Size="20" Bold="True" />
             <local:OutlinedText x:Name="Position" Size="16" Fill="#FFC83D" />
             <local:OutlinedText x:Name="Note" Size="13" />

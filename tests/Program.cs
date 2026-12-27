@@ -23,6 +23,7 @@ var spaced = "# titre\r\n[1,2]\r\n\r\n[3,4] Zaap\r\n# note\r\n\r\n[5,6]";
 Eq("ligne de la 1re étape", 1, RouteParser.LineOf(spaced, 0, new(1, 2, "")));
 Eq("ligne de la 2e étape, vides ignorées", 3, RouteParser.LineOf(spaced, 1, new(3, 4, "")));
 Eq("ligne de la 3e étape", 6, RouteParser.LineOf(spaced, 2, new(5, 6, "")));
+Eq("numéros dans la marge", "-,1,-,2,-,-,3", string.Join(",", RouteParser.NumberLines(spaced).Select(n => n?.ToString() ?? "-")));
 Eq("texte modifié, pas de surlignage", null, RouteParser.LineOf("1,2\n9,9", 1, new(3, 4, "")));
 Eq("ligne effacée, pas de surlignage", null, RouteParser.LineOf("1,2", 1, new(3, 4, "")));
 Eq("numéro de ligne en erreur", "Ligne 2 illisible : abc", RouteParser.Parse("1,2\nabc\n3,4").Errors[0]);
@@ -53,6 +54,10 @@ Eq("pas de dépassement", 2, r.Index);
 r.Back();
 Eq("retour depuis l'arrivée", 1, r.Index);
 Eq("index restauré borné", 2, new Route(r.Steps, 99).Index);
+
+var straight = RouteParser.Parse("0,0\n1,0\n2,0\n3,0\n3,1\n5,1\n6,1\n5,1\n4,1").Steps;
+Eq("rang dans la même direction", "1/3 2/3 3/3 1/1 0/0 1/1 1/2 2/2 0/0",
+    string.Join(" ", straight.Select((_, i) => new Route(straight, i).Streak).Select(s => $"{s.Rank}/{s.Total}")));
 
 Eq("version du tag", new Version(1, 2, 0), Installer.ParseVersion("v1.2"));
 Eq("version du fichier égale au tag", Installer.ParseVersion("v1.0.0"), Installer.ParseVersion("1.0.0.0"));

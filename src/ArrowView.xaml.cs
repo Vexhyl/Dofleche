@@ -31,7 +31,7 @@ public partial class ArrowView : UserControl
         _arrowOnly = arrowOnly;
         _noBackground = arrowOnly || noBackground;
         // Sans fond, le texte blanc serait illisible sur une carte claire.
-        foreach (var text in new[] { Symbol, Distance, Position, Note, Progress }) text.Outlined = _noBackground;
+        foreach (var text in new[] { Symbol, Streak, Distance, Position, Note, Progress }) text.Outlined = _noBackground;
         Progress.Fill = _noBackground ? Brushes.White : ProgressColor;
         UpdateInfo();
         UpdatePanel();
@@ -45,6 +45,7 @@ public partial class ArrowView : UserControl
     {
         if (_route is null) return;
         Distance.Visibility = Shown(!_arrowOnly || _route.Heading.Distance > 1);
+        Streak.Visibility = Shown(_arrowOnly && _route.Streak.Total > 1);
         Position.Visibility = Progress.Visibility = Shown(!_arrowOnly);
         Note.Visibility = Shown(!_arrowOnly && Note.Text.Length > 0);
     }
@@ -62,6 +63,7 @@ public partial class ArrowView : UserControl
         Symbol.Text = !heading.IsZero ? "" : route.Finished ? "✓" : "●";
         Rotation.Angle = heading.Angle;
         Distance.Text = route.Finished ? "Arrivée" : heading.Text;
+        Streak.Text = $"({route.Streak.Rank}/{route.Streak.Total})";
         Position.Text = route.PositionText;
         Note.Text = (route.Target ?? route.Current).Note;
         Progress.Text = $"Étape {route.Index + 1} / {route.Steps.Count}";

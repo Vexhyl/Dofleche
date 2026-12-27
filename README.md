@@ -18,7 +18,7 @@ les fichiers en gardant tes réglages.
 2. Écris une position par ligne, par exemple `[4,-18] Zaap`. La première ligne est ta position de départ.
 3. Clique sur « Démarrer l'itinéraire ».
 
-L'étape où tu te trouves est surlignée dans la liste. Pour reprendre en cours de route, écris son numéro à côté de
+Chaque étape est numérotée dans la marge, et celle où tu te trouves est surlignée. Pour reprendre en cours de route, écris son numéro à côté de
 « Continuer à l'étape » et clique sur ce bouton : les lignes vides et les commentaires ne comptent pas.
 
 Les raccourcis se changent dans l'onglet « Raccourcis » seuls ou avec Ctrl, Alt ou Maj. Une touche choisie ne marche plus ailleurs tant que Dofleche est ouvert,
@@ -38,7 +38,8 @@ La flèche s'affiche quand l'étape est sur une carte voisine. Au-delà, une tê
 
 Dans l'onglet « Flèche », tu peux choisir la couleur, retirer le contour noir et retirer le fond noir en gardant
 les infos (« Sans fond noir ») ou en les cachant aussi (« Flèche seule »).
-Avec « Flèche seule », le trajet (par exemple `← 1   ↑ 2`) reste affiché si l'étape est à plus d'une carte.
+Avec « Flèche seule », le trajet (par exemple `← 1   ↑ 2`) reste affiché si l'étape est à plus d'une carte,
+et un compteur comme `(2/5)` apparaît quand plusieurs déplacements se suivent dans la même direction.
 Le fond réapparaît pendant le déplacement, pour pouvoir attraper la flèche.
 
 ## Développement

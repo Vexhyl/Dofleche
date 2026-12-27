@@ -33,7 +33,7 @@
                         <Button DockPanel.Dock="Right" Content="Ouvrir…" Click="Open_Click" Margin="0,0,8,0" />
                     </DockPanel>
                     <TextBox x:Name="RouteBox" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="15"
-                             Padding="6" AutomationProperties.Name="Liste des positions" />
+                             Padding="20,6,6,6" AutomationProperties.Name="Liste des positions" />
                 </DockPanel>
             </TabItem>
 
