@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net11.0-windows</TargetFramework>
+    <RootNamespace>Dofleche.Updater</RootNamespace>
+    <ApplicationIcon>../src/dofleche.ico</ApplicationIcon>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Page Include="../src/Theme.xaml" Link="Theme.xaml" />
+    <Compile Include="../src/DarkTitleBar.cs" />
+  </ItemGroup>
+</Project>

@@ -160,17 +160,6 @@ public sealed class Hotkeys : IDisposable
 
 public static class WindowStyles
 {
-    /// <summary>Barre de titre sombre ; sans effet sur les versions de Windows qui ne la gèrent pas.</summary>
-    public static void UseDarkTitleBar(IntPtr hwnd)
-    {
-        const int useImmersiveDarkMode = 20;
-        var enabled = 1;
-        _ = DwmSetWindowAttribute(hwnd, useImmersiveDarkMode, ref enabled, sizeof(int));
-    }
-
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attribute, ref int value, int size);
-
     private const int GwlExStyle = -20;
     private const long Transparent = 0x20, ToolWindow = 0x80, NoActivate = 0x08000000;
 

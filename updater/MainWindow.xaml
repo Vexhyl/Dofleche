@@ -1,0 +1,17 @@
+<Window x:Class="Dofleche.Updater.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Dofleche - mise à jour"
+        Width="480" SizeToContent="Height" ResizeMode="CanMinimize" WindowStartupLocation="CenterScreen"
+        Background="{StaticResource Bg}" Foreground="{StaticResource Text}" FontFamily="Segoe UI" FontSize="13">
+    <StackPanel Margin="24,20">
+        <TextBlock Style="{StaticResource Title}" Text="Mise à jour de Dofleche" />
+        <Border Style="{StaticResource CardBox}" Margin="0,14">
+            <StackPanel>
+                <DockPanel><TextBlock x:Name="Installed" DockPanel.Dock="Right" /><TextBlock Style="{StaticResource Hint}" Text="Version installée" /></DockPanel>
+                <DockPanel Margin="0,8,0,0"><TextBlock x:Name="Latest" DockPanel.Dock="Right" Text="…" /><TextBlock Style="{StaticResource Hint}" Text="Dernière version" /></DockPanel>
+            </StackPanel>
+        </Border>
+        <TextBlock x:Name="Status" TextWrapping="Wrap" MinHeight="36" />
+        <ProgressBar x:Name="Progress" Maximum="1" Margin="0,8,0,16" AutomationProperties.Name="Progression du téléchargement" />
+        <Button x:Name="ActionButton" HorizontalAlignment="Right" Style="{StaticResource Primary}" IsEnabled="False" Content="Vérification…" Click="Action_Click" />
+    </StackPanel>
+</Window>
