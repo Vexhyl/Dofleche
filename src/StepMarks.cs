@@ -25,6 +25,16 @@ public sealed class StepMarks : Adorner
         _fill.Opacity = 0.18;
         IsHitTestVisible = false;
         box.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, _) => InvalidateVisual()));
+        // Changer d'onglet retire le champ de la fenêtre, et WPF supprime alors ce calque : on le remet à chaque retour.
+        box.Loaded += (_, _) => Attach();
+        Attach();
+    }
+
+    private void Attach()
+    {
+        if (AdornerLayer.GetAdornerLayer(_box) is not { } layer) return;
+        if (layer.GetAdorners(_box)?.Contains(this) != true) layer.Add(this);
+        Show(_line);
     }
 
     /// <summary>Redessine la marge, en surlignant la ligne donnée.</summary>

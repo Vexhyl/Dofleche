@@ -3,7 +3,6 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -56,7 +55,6 @@ public partial class MainWindow : Window
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         _marks = new StepMarks(RouteBox, (Brush)FindResource("Accent"), (Brush)FindResource("Muted"));
-        AdornerLayer.GetAdornerLayer(RouteBox)!.Add(_marks);
         RouteBox.TextChanged += (_, _) => HighlightStep(scroll: false);
         _overlay.Left = _settings.Left ?? (SystemParameters.PrimaryScreenWidth - 180) / 2;
         _overlay.Top = _settings.Top ?? 40;
