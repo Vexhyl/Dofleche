@@ -1,0 +1,303 @@
+using System.Globalization;
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media;
+using Microsoft.Win32;
+
+namespace Dofleche;
+
+public partial class MainWindow : Window
+{
+    private static readonly (string Name, string Code)[] Palette =
+    [
+        ("Jaune", Settings.DefaultArrowColor), ("Orange", "#FF7A1A"), ("Rouge", "#F03E3E"), ("Rose", "#FF5CC8"),
+        ("Violet", "#9B5CFF"), ("Bleu", "#2F9BFF"), ("Vert", "#3DDC68"), ("Blanc", "#FFFFFF")
+    ];
+
+    private readonly Settings _settings = Settings.Load();
+    private readonly OverlayWindow _overlay;
+    private readonly bool _ready;
+    private Hotkeys? _hotkeys;
+    private Route? _route;
+    private bool _hotkeysOk;
+
+    public MainWindow()
+    {
+        InitializeComponent();
+        // Pas dans l'initialiseur du champ : la flèche deviendrait la fenêtre principale de l'application
+        // et fermer cette fenêtre-ci n'arrêterait plus le programme.
+        _overlay = new OverlayWindow();
+        RouteBox.Text = _settings.RouteText;
+        ScaleSlider.Value = _settings.Scale;
+        OpacitySlider.Value = _settings.Opacity;
+        ArrowOnlyBox.IsChecked = _settings.ArrowOnly;
+        OutlineBox.IsChecked = _settings.Outline;
+        Preview.Render(new Route([new(4, -18, ""), new(7, -18, "Zaap")]));
+        if (ParseColor(_settings.ArrowColor) is null) _settings.ArrowColor = Settings.DefaultArrowColor;
+        ColorBox.Text = _settings.ArrowColor;
+        AddSwatches();
+        _ready = true;
+        ApplyLook();
+        SetupKeyBox(NextKey, () => _settings.Next, v => _settings.Next = v);
+        SetupKeyBox(PreviousKey, () => _settings.Previous, v => _settings.Previous = v);
+        SetupKeyBox(ToggleKey, () => _settings.Toggle, v => _settings.Toggle = v);
+        SourceInitialized += (_, _) => WindowStyles.UseDarkTitleBar(new WindowInteropHelper(this).Handle);
+        Loaded += OnLoaded;
+        Closing += OnClosing;
+    }
+
+    private void OnLoaded(object sender, RoutedEventArgs e)
+    {
+        _overlay.Left = _settings.Left ?? (SystemParameters.PrimaryScreenWidth - 180) / 2;
+        _overlay.Top = _settings.Top ?? 40;
+        KeepOverlayOnScreen();
+        _hotkeys = new Hotkeys(new WindowInteropHelper(this).Handle);
+        SetStatus("Écris ou ouvre un itinéraire, puis démarre-le.");
+        if (_settings.RouteText.Length > 0) StartRoute(_settings.Index);
+        RegisterHotkeys();
+    }
+
+    private void OnClosing(object? sender, System.ComponentModel.CancelEventArgs e)
+    {
+        _hotkeys?.Dispose();
+        _settings.Left = _overlay.Left;
+        _settings.Top = _overlay.Top;
+        try { _settings.Save(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            MessageBox.Show(this, $"Réglages non enregistrés : {ex.Message}", "Dofleche");
+        }
+    }
+
+    private void KeepOverlayOnScreen()
+    {
+        double left = SystemParameters.VirtualScreenLeft, top = SystemParameters.VirtualScreenTop;
+        _overlay.Left = Math.Clamp(_overlay.Left, left, left + SystemParameters.VirtualScreenWidth - 100);
+        _overlay.Top = Math.Clamp(_overlay.Top, top, top + SystemParameters.VirtualScreenHeight - 100);
+    }
+
+    private void StartRoute(int index)
+    {
+        var (steps, errors) = RouteParser.Parse(RouteBox.Text);
+        if (errors.Count > 0)
+        {
+            SetStatus(string.Join("\n", errors.Take(3)), error: true);
+            return;
+        }
+        _route = new Route(steps, index);
+        _settings.RouteText = RouteBox.Text;
+        _overlay.Show();
+        Refresh();
+    }
+
+    private void Refresh()
+    {
+        if (_route is null) return;
+        _settings.Index = _route.Index;
+        _overlay.View.Render(_route);
+        ToggleButton.IsEnabled = true;
+        PreviousButton.IsEnabled = _route.Index > 0;
+        NextButton.IsEnabled = !_route.Finished;
+        RouteProgress.Maximum = _route.Steps.Count - 1;
+        RouteProgress.Value = _route.Index;
+        SetStatus(_route.Target is { } target
+            ? $"Position supposée : {_route.Current}. Prochaine étape : {target} ({_route.Heading.Text})."
+            : $"Itinéraire terminé en {_route.Current}.");
+    }
+
+    private void Next() { _route?.Advance(); Refresh(); }
+    private void Previous() { _route?.Back(); Refresh(); }
+
+    private void Toggle()
+    {
+        if (_route is null) return;
+        if (_overlay.IsVisible) _overlay.Hide(); else _overlay.Show();
+    }
+
+    private void SetStatus(string text, bool error = false)
+    {
+        Status.Text = text;
+        Status.Foreground = (Brush)FindResource(error ? "Error" : "Text");
+    }
+
+    private void RegisterHotkeys()
+    {
+        if (_hotkeys is null) return;
+        _hotkeys.Clear();
+        var refused = new List<string>();
+        foreach (var (spec, action) in new (HotkeySpec, Action)[]
+                 { (_settings.Next, Next), (_settings.Previous, Previous), (_settings.Toggle, Toggle) })
+            if (!_hotkeys.Register(spec, action)) refused.Add(spec.ToString());
+        _hotkeysOk = refused.Count == 0;
+        if (!_hotkeysOk)
+            SetStatus($"Raccourci refusé ou déjà attribué à une autre action, choisis-en un autre : {string.Join(", ", refused)}", error: true);
+    }
+
+    private void SetupKeyBox(TextBox box, Func<HotkeySpec> get, Action<HotkeySpec> set)
+    {
+        box.Text = get().ToString();
+        var capturing = false;
+        void Capture()
+        {
+            capturing = true;
+            // Suspend les raccourcis pendant la saisie, sinon Windows intercepterait les touches.
+            _hotkeys?.Clear();
+            box.Text = "Touche ou bouton de souris…";
+        }
+        // Pas sur la prise de focus : ouvrir l'onglet ou revenir à la fenêtre peut donner le focus au champ.
+        // Différé : changer le texte pendant le clic laisse la souris capturée par le champ, et le clic suivant est perdu.
+        box.PreviewMouseLeftButtonUp += (_, _) => Dispatcher.BeginInvoke(() => { if (box.IsKeyboardFocused) Capture(); });
+        box.LostKeyboardFocus += (_, _) =>
+        {
+            if (!capturing) return;
+            capturing = false;
+            box.Text = get().ToString();
+            RegisterHotkeys();
+        };
+        void Assign(HotkeySpec spec)
+        {
+            set(spec);
+            Root.Focus(); // termine la saisie et réactive les raccourcis
+            if (!_hotkeysOk) return;
+            SetStatus(spec.BlocksOrdinaryKey
+                ? $"Raccourci enregistré : {spec}. Attention : cette touche ne marchera plus ailleurs (chat compris) tant que Dofleche est ouvert."
+                : $"Raccourci enregistré : {spec}.");
+        }
+        box.PreviewKeyDown += (_, e) =>
+        {
+            var key = RealKey(e);
+            if (!capturing)
+            {
+                if (key is not (Key.Enter or Key.Space)) return;
+                e.Handled = true;
+                Capture();
+                return;
+            }
+            e.Handled = true;
+            if (key is Key.LeftCtrl or Key.RightCtrl or Key.LeftAlt or Key.RightAlt or Key.LeftShift
+                or Key.RightShift or Key.LWin or Key.RWin) return;
+            if (key == Key.Escape && Keyboard.Modifiers == ModifierKeys.None) { Root.Focus(); return; }
+            if (KeyInterop.VirtualKeyFromKey(key) == 0)
+            {
+                SetStatus("Windows ne reconnaît pas cette touche, choisis-en une autre.", error: true);
+                return;
+            }
+            Assign(new HotkeySpec(Keyboard.Modifiers, key));
+        };
+        // Windows ne signale Impr. écran qu'au relâchement.
+        box.PreviewKeyUp += (_, e) =>
+        {
+            if (!capturing || RealKey(e) != Key.PrintScreen) return;
+            e.Handled = true;
+            Assign(new HotkeySpec(Keyboard.Modifiers, Key.PrintScreen));
+        };
+        // Sur toute la fenêtre, au cas où la souris a quitté le champ.
+        PreviewMouseDown += (_, e) =>
+        {
+            if (!capturing) return;
+            // Le clic gauche seul reste nécessaire pour utiliser l'application.
+            if (e.ChangedButton == MouseButton.Left && Keyboard.Modifiers == ModifierKeys.None) return;
+            e.Handled = true;
+            Assign(new HotkeySpec(Keyboard.Modifiers, Key.None, e.ChangedButton));
+        };
+    }
+
+    private static Key RealKey(KeyEventArgs e) => e.Key switch
+    {
+        Key.System => e.SystemKey,
+        Key.ImeProcessed => e.ImeProcessedKey,
+        Key.DeadCharProcessed => e.DeadCharProcessedKey, // ^ et ¨ sur un clavier français
+        _ => e.Key
+    };
+
+    private void ApplyLook()
+    {
+        _overlay.SetScale(_settings.Scale);
+        _overlay.Opacity = _settings.Opacity;
+        Preview.Opacity = _settings.Opacity;
+        if (ParseColor(_settings.ArrowColor) is not { } color) return;
+        foreach (var view in new[] { _overlay.View, Preview })
+            view.SetLook(color, _settings.Outline, _settings.ArrowOnly);
+        foreach (Button swatch in Swatches.Children)
+            swatch.BorderBrush = ((SolidColorBrush)swatch.Background).Color == color
+                ? (Brush)FindResource("Text") : Brushes.Transparent;
+    }
+
+    private static Color? ParseColor(string? code) =>
+        code is { Length: 7 } && code[0] == '#' &&
+        int.TryParse(code.AsSpan(1), NumberStyles.AllowHexSpecifier, CultureInfo.InvariantCulture, out var rgb)
+            ? Color.FromRgb((byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb)
+            : null;
+
+    private void AddSwatches()
+    {
+        foreach (var (name, code) in Palette)
+        {
+            var button = new Button
+            {
+                Style = (Style)FindResource("Swatch"),
+                Background = new SolidColorBrush(ParseColor(code)!.Value), ToolTip = name
+            };
+            System.Windows.Automation.AutomationProperties.SetName(button, name);
+            button.Click += (_, _) => ColorBox.Text = code;
+            Swatches.Children.Add(button);
+        }
+    }
+
+    private void Color_Changed(object sender, TextChangedEventArgs e)
+    {
+        var valid = ParseColor(ColorBox.Text) is not null;
+        ColorBox.Foreground = (Brush)FindResource(valid ? "Text" : "Error");
+        if (!_ready || !valid) return;
+        _settings.ArrowColor = ColorBox.Text;
+        ApplyLook();
+    }
+
+    private void Option_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_ready) return;
+        _settings.ArrowOnly = ArrowOnlyBox.IsChecked == true;
+        _settings.Outline = OutlineBox.IsChecked == true;
+        ApplyLook();
+    }
+
+    private void Look_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (!_ready) return;
+        _settings.Scale = ScaleSlider.Value;
+        _settings.Opacity = OpacitySlider.Value;
+        ApplyLook();
+    }
+
+    private void Start_Click(object sender, RoutedEventArgs e) => StartRoute(0);
+    private void Next_Click(object sender, RoutedEventArgs e) => Next();
+    private void Previous_Click(object sender, RoutedEventArgs e) => Previous();
+    private void Toggle_Click(object sender, RoutedEventArgs e) => Toggle();
+    private void Move_Changed(object sender, RoutedEventArgs e) => _overlay.SetMovable(MoveBox.IsChecked == true);
+
+    private void Open_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFileDialog { Filter = "Itinéraire (*.txt)|*.txt" };
+        if (dialog.ShowDialog(this) == true)
+            TryFile(() => { RouteBox.Text = File.ReadAllText(dialog.FileName); StartRoute(0); });
+    }
+
+    private void Save_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new SaveFileDialog { Filter = "Itinéraire (*.txt)|*.txt", FileName = "itineraire.txt" };
+        if (dialog.ShowDialog(this) == true)
+            TryFile(() => { File.WriteAllText(dialog.FileName, RouteBox.Text); SetStatus("Itinéraire enregistré."); });
+    }
+
+    private void TryFile(Action action)
+    {
+        try { action(); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            SetStatus($"Fichier inaccessible : {ex.Message}", error: true);
+        }
+    }
+}

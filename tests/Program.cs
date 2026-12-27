@@ -1,0 +1,44 @@
+using Dofleche;
+
+var failed = 0;
+void Eq<T>(string name, T expected, T actual)
+{
+    var ok = EqualityComparer<T>.Default.Equals(expected, actual);
+    if (!ok) failed++;
+    Console.WriteLine($"{(ok ? "OK   " : "ECHEC")} {name}{(ok ? "" : $" : attendu {expected}, obtenu {actual}")}");
+}
+
+foreach (var s in new[] { "[4,-18]", "4,-18", "4 -18", "/travel 4 -18", " [ 4 ; -18 ] \r" })
+{
+    var (st, _) = RouteParser.Parse(s + "\n0,0");
+    Eq($"format '{s.Trim()}'", new Step(4, -18, ""), st[0]);
+}
+Eq("note", "Zaap", RouteParser.Parse("[4,-18] - Zaap\n0,0").Steps[0].Note);
+Eq("commentaires et vides ignorés", 2, RouteParser.Parse("# titre\n\n1,2\n3,4\n").Steps.Count);
+Eq("numéro de ligne en erreur", "Ligne 2 illisible : abc", RouteParser.Parse("1,2\nabc\n3,4").Errors[0]);
+foreach (var s in new[] { "4,-18.5", "4", "4,", "1234,5", "4,1234" })
+    Eq($"refuse '{s}'", 1, RouteParser.Parse($"0,0\n{s}\n1,1").Errors.Count);
+Eq("une seule position refusée", 1, RouteParser.Parse("1,2").Errors.Count);
+
+Eq("est", 0.0, new Heading(3, 0).Angle);
+Eq("sud", 90.0, new Heading(0, 3).Angle);
+Eq("nord", -90.0, new Heading(0, -3).Angle);
+Eq("ouest", 180.0, new Heading(-3, 0).Angle);
+Eq("nord-est", -45.0, new Heading(2, -2).Angle);
+Eq("texte", "→ 3   ↑ 2", new Heading(3, -2).Text);
+
+var r = new Route(RouteParser.Parse("4,-18\n7,-18\n7,-15").Steps);
+r.Back();
+Eq("pas de recul avant le départ", 0, r.Index);
+Eq("première direction", new Heading(3, 0), r.Heading);
+r.Advance();
+Eq("deuxième direction", new Heading(0, 3), r.Heading);
+r.Advance(); r.Advance();
+Eq("arrivée", true, r.Finished);
+Eq("pas de dépassement", 2, r.Index);
+r.Back();
+Eq("retour depuis l'arrivée", 1, r.Index);
+Eq("index restauré borné", 2, new Route(r.Steps, 99).Index);
+
+Console.WriteLine(failed == 0 ? "Tous les tests passent." : $"{failed} échec(s).");
+return failed;
