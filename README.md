@@ -1,0 +1,34 @@
+# Dofleche
+
+Affiche une flèche vers la prochaine étape d'un itinéraire que tu as saisi. Tu valides chaque étape toi-même.
+
+Le programme ne lit ni l'écran, ni la mémoire, ni le réseau, et n'envoie ni clic ni touche au jeu.
+Ankama n'a pas confirmé que cet outil est autorisé : attends sa réponse avant de l'utiliser avec Dofus.
+
+## Utilisation
+
+1. Lance `app\Dofleche.exe` (à compiler d'abord si tu as cloné le dépôt, voir « Développement »).
+2. Écris une position par ligne, par exemple `[4,-18] Zaap`. La première ligne est ta position de départ.
+3. Clique sur « Démarrer l'itinéraire ».
+
+Les raccourcis se changent dans l'onglet « Raccourcis » : toutes les touches (F13 à F24 comprises) et les boutons de souris,
+seuls ou avec Ctrl, Alt ou Maj. Une touche choisie ne marche plus ailleurs tant que Dofleche est ouvert,
+sauf F12 et les boutons de souris, qui arrivent aussi au jeu.
+
+| Raccourci par défaut | Action |
+|---|---|
+| Ctrl+F10 | Étape validée |
+| Ctrl+F9 | Étape précédente |
+| Ctrl+F8 | Afficher / masquer la flèche |
+
+La flèche donne la direction, sans tenir compte des obstacles. Le jeu doit être en fenêtré ou plein écran fenêtré.
+
+Dans l'onglet « Flèche », tu peux choisir la couleur, retirer le contour noir et cacher le fond et les infos (« Flèche seule »).
+Le fond réapparaît pendant le déplacement, pour pouvoir attraper la flèche.
+
+## Développement
+
+Il faut Windows et le SDK .NET 11.
+
+    dotnet run --project tests
+    dotnet publish src -c Release -o app
