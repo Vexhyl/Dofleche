@@ -26,6 +26,9 @@
                                Text="Une position par ligne, avec une note facultative : [4,-18] Zaap. La première ligne est ta position de départ." />
                     <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0" LastChildFill="False">
                         <Button x:Name="StartButton" Content="Démarrer l'itinéraire" Click="Start_Click" Style="{StaticResource Primary}" />
+                        <Button x:Name="ContinueButton" Content="Continuer à l'étape" Click="Continue_Click" Margin="12,0,6,0" />
+                        <TextBox x:Name="StepBox" Width="44" MaxLength="4" Text="1" TextAlignment="Center" VerticalContentAlignment="Center"
+                                 KeyDown="StepBox_KeyDown" AutomationProperties.Name="Numéro de l'étape en cours" />
                         <Button DockPanel.Dock="Right" Content="Enregistrer…" Click="Save_Click" />
                         <Button DockPanel.Dock="Right" Content="Ouvrir…" Click="Open_Click" Margin="0,0,8,0" />
                     </DockPanel>
@@ -62,6 +65,8 @@
                             <Border Style="{StaticResource CardBox}" Margin="0,12,0,0">
                                 <StackPanel>
                                     <CheckBox x:Name="OutlineBox" Content="Contour noir" Checked="Option_Changed" Unchecked="Option_Changed" />
+                                    <CheckBox x:Name="NoBackgroundBox" Content="Sans fond noir, avec toutes les infos" Margin="0,12,0,0"
+                                              Checked="Option_Changed" Unchecked="Option_Changed" />
                                     <CheckBox x:Name="ArrowOnlyBox" Content="Flèche seule, sans fond ni infos" Margin="0,12,0,0"
                                               Checked="Option_Changed" Unchecked="Option_Changed" />
                                     <TextBlock Style="{StaticResource Hint}" FontSize="12" Margin="0,4,0,0"

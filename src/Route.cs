@@ -50,6 +50,9 @@ public sealed class Route
     public bool Finished => Target is null;
     public Heading Heading => Target is { } t ? new(t.X - Current.X, t.Y - Current.Y) : default;
 
+    /// <summary>La position actuelle, suivie de la destination si elle est à plus d'une carte.</summary>
+    public string PositionText => Heading.Distance > 1 ? $"{Current} → {Target}" : $"{Current}";
+
     public void Advance() { if (!Finished) Index++; }
     public void Back() { if (Index > 0) Index--; }
 }
@@ -58,6 +61,22 @@ public static partial class RouteParser
 {
     [GeneratedRegex(@"^(?:/travel\s+)?\[?\s*(-?\d{1,3})(?:\s*[,;]\s*|\s+)(-?\d{1,3})(?:\s*\]|(?=\s|$))\s*(.*)$", RegexOptions.IgnoreCase)]
     private static partial Regex Line();
+
+    private static bool IsIgnored(string line) => line.Length == 0 || line[0] == '#';
+
+    /// <summary>Numéro (à partir de 0) de la ligne d'une étape, ou null si le texte a changé et ne contient plus cette étape à cette place.</summary>
+    public static int? LineOf(string text, int index, Step step)
+    {
+        var lines = text.Split('\n');
+        for (var i = 0; i < lines.Length; i++)
+        {
+            var line = lines[i].Trim();
+            if (IsIgnored(line) || index-- > 0) continue;
+            var m = Line().Match(line);
+            return m.Success && int.Parse(m.Groups[1].Value) == step.X && int.Parse(m.Groups[2].Value) == step.Y ? i : null;
+        }
+        return null;
+    }
 
     /// <summary>Une position par ligne ; les lignes vides et celles commençant par # sont ignorées.</summary>
     public static (List<Step> Steps, List<string> Errors) Parse(string text)
@@ -68,7 +87,7 @@ public static partial class RouteParser
         for (var i = 0; i < lines.Length; i++)
         {
             var line = lines[i].Trim();
-            if (line.Length == 0 || line[0] == '#') continue;
+            if (IsIgnored(line)) continue;
             var m = Line().Match(line);
             if (m.Success)
                 steps.Add(new(int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value),

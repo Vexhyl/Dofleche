@@ -18,6 +18,9 @@ les fichiers en gardant tes réglages.
 2. Écris une position par ligne, par exemple `[4,-18] Zaap`. La première ligne est ta position de départ.
 3. Clique sur « Démarrer l'itinéraire ».
 
+L'étape où tu te trouves est surlignée dans la liste. Pour reprendre en cours de route, écris son numéro à côté de
+« Continuer à l'étape » et clique sur ce bouton : les lignes vides et les commentaires ne comptent pas.
+
 Les raccourcis se changent dans l'onglet « Raccourcis » seuls ou avec Ctrl, Alt ou Maj. Une touche choisie ne marche plus ailleurs tant que Dofleche est ouvert,
 sauf F12 et les boutons de souris, qui arrivent aussi au jeu.
 
@@ -30,9 +33,11 @@ sauf F12 et les boutons de souris, qui arrivent aussi au jeu.
 Quand tu cliques sur « Démarrer l'itinéraire », la commande pour aller à la première position (par exemple `/travel 4 -18`) est copiée
 dans le presse-papiers. Quand tu valides une étape, c'est celle de l'étape suivante. Il te reste à la coller dans le chat du jeu.
 
-La flèche donne la direction, sans tenir compte des obstacles. Le jeu doit être en fenêtré ou plein écran fenêtré.
+La flèche s'affiche quand l'étape est sur une carte voisine. Au-delà, une tête de dragodinde la remplace, avec le trajet en dessous
+(par exemple `← 1   ↑ 2`), sans tenir compte des obstacles. Le jeu doit être en fenêtré ou plein écran fenêtré.
 
-Dans l'onglet « Flèche », tu peux choisir la couleur, retirer le contour noir et cacher le fond et les infos (« Flèche seule »).
+Dans l'onglet « Flèche », tu peux choisir la couleur, retirer le contour noir et retirer le fond noir en gardant
+les infos (« Sans fond noir ») ou en les cachant aussi (« Flèche seule »).
 Avec « Flèche seule », le trajet (par exemple `← 1   ↑ 2`) reste affiché si l'étape est à plus d'une carte.
 Le fond réapparaît pendant le déplacement, pour pouvoir attraper la flèche.
 

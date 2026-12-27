@@ -16,6 +16,7 @@ public sealed class Settings
     public double Scale { get; set; } = 1;
     public double Opacity { get; set; } = 0.9;
     public bool ArrowOnly { get; set; }
+    public bool NoBackground { get; set; }
     public bool Outline { get; set; } = true;
     public string ArrowColor { get; set; } = DefaultArrowColor;
 

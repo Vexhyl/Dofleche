@@ -1,7 +1,6 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
-using System.Windows.Media.Effects;
 
 namespace Dofleche;
 
@@ -9,8 +8,10 @@ namespace Dofleche;
 public partial class ArrowView : UserControl
 {
     private static readonly Brush PanelBackground = new SolidColorBrush(Color.FromArgb(0xB0, 0x14, 0x18, 0x20));
+    private static readonly Brush ProgressColor = new SolidColorBrush(Color.FromRgb(0xA8, 0xB0, 0xBD));
     private bool _movable;
     private bool _arrowOnly;
+    private bool _noBackground;
     private Route? _route;
 
     public ArrowView() => InitializeComponent();
@@ -22,32 +23,31 @@ public partial class ArrowView : UserControl
         UpdatePanel();
     }
 
-    public void SetLook(Color color, bool outline, bool arrowOnly)
+    public void SetLook(Color color, bool outline, bool arrowOnly, bool noBackground)
     {
         Arrow.Fill = new SolidColorBrush(color);
         Arrow.StrokeThickness = outline ? 4 : 0;
+        Mount.SetLook(color, outline);
         _arrowOnly = arrowOnly;
+        _noBackground = arrowOnly || noBackground;
         // Sans fond, le texte blanc serait illisible sur une carte claire.
-        // Deux ombres superposées : une seule reste trop pâle.
-        Distance.Effect = arrowOnly ? Halo() : null;
-        DistanceHalo.Effect = arrowOnly ? Halo() : null;
+        foreach (var text in new[] { Symbol, Distance, Position, Note, Progress }) text.Outlined = _noBackground;
+        Progress.Fill = _noBackground ? Brushes.White : ProgressColor;
         UpdateInfo();
         UpdatePanel();
     }
 
     // Le fond revient pendant le déplacement : Windows ne transmet pas les clics sur un pixel transparent.
-    private void UpdatePanel() => Panel.Background = _arrowOnly && !_movable ? Brushes.Transparent : PanelBackground;
+    private void UpdatePanel() => Panel.Background = _noBackground && !_movable ? Brushes.Transparent : PanelBackground;
 
     /// <summary>« Flèche seule » garde le trajet quand la prochaine étape n'est pas la carte voisine.</summary>
     private void UpdateInfo()
     {
         if (_route is null) return;
         Distance.Visibility = Shown(!_arrowOnly || _route.Heading.Distance > 1);
-        Target.Visibility = Progress.Visibility = Shown(!_arrowOnly);
+        Position.Visibility = Progress.Visibility = Shown(!_arrowOnly);
         Note.Visibility = Shown(!_arrowOnly && Note.Text.Length > 0);
     }
-
-    private static DropShadowEffect Halo() => new() { Color = Colors.Black, ShadowDepth = 0, BlurRadius = 4 };
 
     private static Visibility Shown(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
 
@@ -55,15 +55,16 @@ public partial class ArrowView : UserControl
     {
         _route = route;
         var heading = route.Heading;
-        var showArrow = !route.Finished && !heading.IsZero;
-        Arrow.Visibility = Shown(showArrow);
-        Symbol.Text = showArrow ? "" : route.Finished ? "✓" : "●";
+        // Au-delà d'une carte, une flèche unique serait en diagonale ou trompeuse : la dragodinde la remplace.
+        Arrow.Visibility = Shown(heading.Distance == 1);
+        MountBox.Visibility = Shown(heading.Distance > 1);
+        if (heading.Dx != 0) Mount.Face(left: heading.Dx < 0); // garde son sens sur un trajet vertical
+        Symbol.Text = !heading.IsZero ? "" : route.Finished ? "✓" : "●";
         Rotation.Angle = heading.Angle;
         Distance.Text = route.Finished ? "Arrivée" : heading.Text;
-        var shown = route.Target ?? route.Current;
-        Target.Text = shown.ToString();
-        Note.Text = shown.Note;
-        Progress.Text = $"Étape {route.Index} / {route.Steps.Count - 1}";
+        Position.Text = route.PositionText;
+        Note.Text = (route.Target ?? route.Current).Note;
+        Progress.Text = $"Étape {route.Index + 1} / {route.Steps.Count}";
         UpdateInfo();
     }
 }

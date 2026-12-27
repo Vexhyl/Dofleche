@@ -3,6 +3,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -22,6 +23,7 @@ public partial class MainWindow : Window
     private readonly OverlayWindow _overlay;
     private readonly bool _ready;
     private Hotkeys? _hotkeys;
+    private LineHighlight? _highlight;
     private Route? _route;
     private bool _hotkeysOk;
 
@@ -35,6 +37,7 @@ public partial class MainWindow : Window
         ScaleSlider.Value = _settings.Scale;
         OpacitySlider.Value = _settings.Opacity;
         ArrowOnlyBox.IsChecked = _settings.ArrowOnly;
+        NoBackgroundBox.IsChecked = _settings.NoBackground;
         OutlineBox.IsChecked = _settings.Outline;
         Preview.Render(new Route([new(4, -18, ""), new(7, -18, "Zaap")]));
         if (ParseColor(_settings.ArrowColor) is null) _settings.ArrowColor = Settings.DefaultArrowColor;
@@ -52,6 +55,9 @@ public partial class MainWindow : Window
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
+        _highlight = new LineHighlight(RouteBox, (Brush)FindResource("Accent"));
+        AdornerLayer.GetAdornerLayer(RouteBox)!.Add(_highlight);
+        RouteBox.TextChanged += (_, _) => HighlightStep(scroll: false);
         _overlay.Left = _settings.Left ?? (SystemParameters.PrimaryScreenWidth - 180) / 2;
         _overlay.Top = _settings.Top ?? 40;
         KeepOverlayOnScreen();
@@ -105,9 +111,18 @@ public partial class MainWindow : Window
         NextButton.IsEnabled = !_route.Finished;
         RouteProgress.Maximum = _route.Steps.Count - 1;
         RouteProgress.Value = _route.Index;
+        StepBox.Text = $"{_route.Index + 1}";
+        HighlightStep(scroll: !RouteBox.IsKeyboardFocused);
         SetStatus(_route.Target is { } target
             ? $"Position supposée : {_route.Current}. Prochaine étape : {target} ({_route.Heading.Text})."
             : $"Itinéraire terminé en {_route.Current}.");
+    }
+
+    private void HighlightStep(bool scroll)
+    {
+        var line = _route is null ? null : RouteParser.LineOf(RouteBox.Text, _route.Index, _route.Current);
+        _highlight?.Show(line);
+        if (scroll && line is { } shown && shown < RouteBox.LineCount) RouteBox.ScrollToLine(shown);
     }
 
     private void Next()
@@ -240,9 +255,10 @@ public partial class MainWindow : Window
         _overlay.SetScale(_settings.Scale);
         _overlay.Opacity = _settings.Opacity;
         Preview.Opacity = _settings.Opacity;
+        NoBackgroundBox.IsEnabled = !_settings.ArrowOnly; // « Flèche seule » retire déjà le fond
         if (ParseColor(_settings.ArrowColor) is not { } color) return;
         foreach (var view in new[] { _overlay.View, Preview })
-            view.SetLook(color, _settings.Outline, _settings.ArrowOnly);
+            view.SetLook(color, _settings.Outline, _settings.ArrowOnly, _settings.NoBackground);
         foreach (Button swatch in Swatches.Children)
             swatch.BorderBrush = ((SolidColorBrush)swatch.Background).Color == color
                 ? (Brush)FindResource("Text") : Brushes.Transparent;
@@ -282,6 +298,7 @@ public partial class MainWindow : Window
     {
         if (!_ready) return;
         _settings.ArrowOnly = ArrowOnlyBox.IsChecked == true;
+        _settings.NoBackground = NoBackgroundBox.IsChecked == true;
         _settings.Outline = OutlineBox.IsChecked == true;
         ApplyLook();
     }
@@ -297,6 +314,22 @@ public partial class MainWindow : Window
     private void Start_Click(object sender, RoutedEventArgs e)
     {
         if (StartRoute(0)) CopyTravel(_route!.Current);
+    }
+
+    private void Continue_Click(object sender, RoutedEventArgs e) => ContinueRoute();
+    private void StepBox_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) ContinueRoute(); }
+
+    /// <summary>Reprend à l'étape saisie, comme si toutes les précédentes venaient d'être validées.</summary>
+    private void ContinueRoute()
+    {
+        _ = int.TryParse(StepBox.Text, out var number); // 0 si ce n'est pas un nombre
+        var (steps, errors) = RouteParser.Parse(RouteBox.Text);
+        if (errors.Count == 0 && (number < 1 || number > steps.Count))
+        {
+            SetStatus($"Écris un numéro d'étape entre 1 et {steps.Count}.", error: true);
+            return;
+        }
+        if (StartRoute(number - 1) && _route!.Target is { } target) CopyTravel(target);
     }
 
     private void Next_Click(object sender, RoutedEventArgs e) => Next();
