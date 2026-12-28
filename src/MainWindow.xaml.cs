@@ -55,6 +55,7 @@ public partial class MainWindow : Window
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         _marks = new StepMarks(RouteBox, (Brush)FindResource("Accent"), (Brush)FindResource("Muted"));
+        _marks.StepChosen += ContinueRoute;
         RouteBox.TextChanged += (_, _) => HighlightStep(scroll: false);
         _overlay.Left = _settings.Left ?? (SystemParameters.PrimaryScreenWidth - 180) / 2;
         _overlay.Top = _settings.Top ?? 40;
@@ -314,13 +315,18 @@ public partial class MainWindow : Window
         if (StartRoute(0)) CopyTravel(_route!.Current);
     }
 
-    private void Continue_Click(object sender, RoutedEventArgs e) => ContinueRoute();
-    private void StepBox_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) ContinueRoute(); }
+    private void Continue_Click(object sender, RoutedEventArgs e) => ContinueFromBox();
+    private void StepBox_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) ContinueFromBox(); }
 
-    /// <summary>Reprend à l'étape saisie, comme si toutes les précédentes venaient d'être validées.</summary>
-    private void ContinueRoute()
+    private void ContinueFromBox()
     {
         _ = int.TryParse(StepBox.Text, out var number); // 0 si ce n'est pas un nombre
+        ContinueRoute(number);
+    }
+
+    /// <summary>Reprend à l'étape donnée, comme si toutes les précédentes venaient d'être validées.</summary>
+    private void ContinueRoute(int number)
+    {
         var (steps, errors) = RouteParser.Parse(RouteBox.Text);
         if (errors.Count == 0 && (number < 1 || number > steps.Count))
         {

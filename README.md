@@ -20,6 +20,7 @@ les fichiers en gardant tes réglages.
 
 Chaque étape est numérotée dans la marge, et celle où tu te trouves est surlignée. Pour reprendre en cours de route, écris son numéro à côté de
 « Continuer à l'étape » et clique sur ce bouton : les lignes vides et les commentaires ne comptent pas.
+Tu peux aussi double-cliquer sur le numéro d'une étape dans la marge.
 
 Les raccourcis se changent dans l'onglet « Raccourcis » seuls ou avec Ctrl, Alt ou Maj. Une touche choisie ne marche plus ailleurs tant que Dofleche est ouvert,
 sauf F12 et les boutons de souris, qui arrivent aussi au jeu.

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Documents;
+using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Threading;
 
@@ -16,6 +17,9 @@ public sealed class StepMarks : Adorner
     private readonly Brush _fill;
     private int? _line;
 
+    /// <summary>Double-clic sur un numéro de la marge.</summary>
+    public event Action<int>? StepChosen;
+
     public StepMarks(TextBox box, Brush accent, Brush muted) : base(box)
     {
         _box = box;
@@ -25,6 +29,18 @@ public sealed class StepMarks : Adorner
         _fill.Opacity = 0.18;
         IsHitTestVisible = false;
         box.AddHandler(ScrollViewer.ScrollChangedEvent, new ScrollChangedEventHandler((_, _) => InvalidateVisual()));
+        box.PreviewMouseLeftButtonDown += (_, e) =>
+        {
+            if (e.ClickCount != 2 || NumberAt(e.GetPosition(box)) is not { } number) return;
+            e.Handled = true; // sinon le double-clic sélectionne un mot
+            StepChosen?.Invoke(number);
+        };
+        box.AddHandler(Mouse.QueryCursorEvent, new QueryCursorEventHandler((_, e) =>
+        {
+            if (NumberAt(e.GetPosition(box)) is null) return;
+            e.Cursor = Cursors.Hand;
+            e.Handled = true;
+        }), handledEventsToo: true);
         // Changer d'onglet retire le champ de la fenêtre, et WPF supprime alors ce calque : on le remet à chaque retour.
         box.Loaded += (_, _) => Attach();
         Attach();
@@ -46,14 +62,31 @@ public sealed class StepMarks : Adorner
         Dispatcher.BeginInvoke(InvalidateVisual, DispatcherPriority.Loaded);
     }
 
+    // Le modèle du champ applique la marge intérieure deux fois : autour de la zone défilante, puis dedans.
+    private double MarginLeft => _box.Padding.Left * 2;
+    private double MarginTop => _box.Padding.Top * 2;
+
+    private int? NumberAt(Point point)
+    {
+        if (point.X < 0 || point.X >= MarginLeft || point.Y < MarginTop || point.Y > ActualHeight - MarginTop) return null;
+        int first = _box.GetFirstVisibleLineIndex(), last = _box.GetLastVisibleLineIndex();
+        if (first < 0 || last >= _box.LineCount) return null;
+        var numbers = RouteParser.NumberLines(_box.Text);
+        for (var line = first; line <= last && line < numbers.Count; line++)
+        {
+            var text = _box.GetRectFromCharacterIndex(_box.GetCharacterIndexFromLineIndex(line));
+            if (point.Y >= text.Top && point.Y < text.Bottom) return numbers[line];
+        }
+        return null;
+    }
+
     protected override void OnRender(DrawingContext drawing)
     {
         int first = _box.GetFirstVisibleLineIndex(), last = _box.GetLastVisibleLineIndex();
         if (first < 0 || last < first || last >= _box.LineCount) return; // mise en page pas encore prête
         var numbers = RouteParser.NumberLines(_box.Text);
         var typeface = new Typeface(_box.FontFamily, _box.FontStyle, _box.FontWeight, _box.FontStretch);
-        // Le modèle du champ applique la marge intérieure deux fois : autour de la zone défilante, puis dedans.
-        double left = _box.Padding.Left * 2, top = _box.Padding.Top * 2;
+        double left = MarginLeft, top = MarginTop;
         drawing.PushClip(new RectangleGeometry(new Rect(2, top, Math.Max(0, ActualWidth - 4), Math.Max(0, ActualHeight - top * 2))));
         for (var line = first; line <= last && line < numbers.Count; line++)
         {
