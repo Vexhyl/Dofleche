@@ -89,6 +89,16 @@ try
     Eq("empreinte correcte", true, Installer.HashMatches(good, hash));
     Eq("empreinte fausse", false, Installer.HashMatches(good, "sha256:00"));
 
+    var routes = Path.Combine(temp, "routes");
+    foreach (var file in new[] { "Divers.txt", "Mineur/Fer.txt", "Bûcheron/Frênes.txt", "Bûcheron/châtaigniers.TXT", "Bûcheron/note.md", "Mineur/vieux/Or.txt" })
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(routes, file))!);
+        File.WriteAllText(Path.Combine(routes, file), "1,2");
+    }
+    Directory.CreateDirectory(Path.Combine(routes, "Vide"));
+    Eq("routes triées par métier", "Bûcheron › châtaigniers, Bûcheron › Frênes, Mineur › Fer, Divers",
+        string.Join(", ", RouteLibrary.List(routes).Select(r => r.Title)));
+
     var a = App("a");
     Installer.Apply(good, a);
     Eq("fichier remplacé", "nouveau", Read(a, "Dofleche.exe"));

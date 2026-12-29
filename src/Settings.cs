@@ -8,6 +8,9 @@ public sealed class Settings
 {
     public string RouteText { get; set; } = "";
     public int Index { get; set; }
+    public string? RoutesFolder { get; set; }
+    /// <summary>Fichier d'où vient l'itinéraire affiché.</summary>
+    public string? RouteFile { get; set; }
     public HotkeySpec Next { get; set; } = new(ModifierKeys.Control, Key.F10);
     public HotkeySpec Previous { get; set; } = new(ModifierKeys.Control, Key.F9);
     public HotkeySpec Toggle { get; set; } = new(ModifierKeys.Control, Key.F8);

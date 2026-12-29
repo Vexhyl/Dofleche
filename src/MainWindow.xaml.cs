@@ -3,6 +3,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -25,6 +26,8 @@ public partial class MainWindow : Window
     private StepMarks? _marks;
     private Route? _route;
     private bool _hotkeysOk;
+    private string _savedText = "";
+    private bool _listing;
 
     public MainWindow()
     {
@@ -42,6 +45,9 @@ public partial class MainWindow : Window
         if (ParseColor(_settings.ArrowColor) is null) _settings.ArrowColor = Settings.DefaultArrowColor;
         ColorBox.Text = _settings.ArrowColor;
         AddSwatches();
+        RouteList.GroupStyle.Add(new GroupStyle { HeaderTemplate = (DataTemplate)FindResource("JobHeader") });
+        if (_settings.RouteFile is { } file && File.Exists(file)) TryFile(() => _savedText = File.ReadAllText(file));
+        RefreshRoutes();
         _ready = true;
         ApplyLook();
         SetupKeyBox(NextKey, () => _settings.Next, v => _settings.Next = v);
@@ -50,6 +56,7 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) => DarkTitleBar.Apply(new WindowInteropHelper(this).Handle);
         Loaded += OnLoaded;
         Closing += OnClosing;
+        Activated += (_, _) => RefreshRoutes(); // au retour de l'Explorateur
     }
 
     private void OnLoaded(object sender, RoutedEventArgs e)
@@ -343,16 +350,96 @@ public partial class MainWindow : Window
 
     private void Open_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new OpenFileDialog { Filter = "Itinéraire (*.txt)|*.txt" };
-        if (dialog.ShowDialog(this) == true)
-            TryFile(() => { RouteBox.Text = File.ReadAllText(dialog.FileName); StartRoute(0); });
+        var dialog = new OpenFileDialog { Filter = "Itinéraire (*.txt)|*.txt", InitialDirectory = _settings.RoutesFolder };
+        if (dialog.ShowDialog(this) == true) OpenRoute(dialog.FileName);
+    }
+
+    private void OpenRoute(string path)
+    {
+        if (!HasUnsavedText || MessageBox.Show(this,
+                $"L'itinéraire affiché n'est pas enregistré. L'abandonner et ouvrir « {Path.GetFileNameWithoutExtension(path)} » ?",
+                "Dofleche", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
+            TryFile(() =>
+            {
+                var text = File.ReadAllText(path);
+                SetRouteFile(path, text);
+                RouteBox.Text = text;
+                StartRoute(0);
+            });
+        RefreshRoutes(); // remet la sélection sur la route affichée si l'ouverture n'a pas eu lieu
+    }
+
+    private bool HasUnsavedText =>
+        !string.IsNullOrWhiteSpace(RouteBox.Text) && RouteBox.Text.ReplaceLineEndings() != _savedText.ReplaceLineEndings();
+
+    private void SetRouteFile(string path, string text)
+    {
+        _settings.RouteFile = path;
+        _savedText = text;
+    }
+
+    /// <summary>Relit le dossier des routes et sélectionne celle qui est affichée.</summary>
+    private void RefreshRoutes()
+    {
+        if (RouteList.IsDropDownOpen) return;
+        List<RouteFile> routes = [];
+        var hint = "Choisis ton dossier de routes dans l'onglet Options";
+        if (_settings.RoutesFolder is { } folder)
+            try
+            {
+                routes = RouteLibrary.List(folder);
+                hint = routes.Count > 0 ? "Choisis une route" : "Aucun fichier .txt dans le dossier des routes";
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                hint = "Dossier des routes introuvable";
+            }
+        FolderText.Text = _settings.RoutesFolder ?? "Aucun dossier choisi";
+        _listing = true;
+        if (RouteList.ItemsSource is not ListCollectionView { SourceCollection: List<RouteFile> shown } || !shown.SequenceEqual(routes))
+        {
+            var view = new ListCollectionView(routes);
+            if (routes.Any(r => r.Job != RouteFile.NoJob)) view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(RouteFile.Job)));
+            RouteList.ItemsSource = view;
+        }
+        RouteList.Tag = hint;
+        RouteList.IsEnabled = routes.Count > 0;
+        RouteList.SelectedItem = routes.Find(r => string.Equals(r.Path, _settings.RouteFile, StringComparison.OrdinalIgnoreCase));
+        _listing = false;
+    }
+
+    private void RouteList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_listing && RouteList.SelectedItem is RouteFile route)
+            Dispatcher.BeginInvoke(() => OpenRoute(route.Path)); // une fois la liste refermée
+    }
+
+    // La molette au-dessus de la liste fermée changerait de route sans le vouloir.
+    private void RouteList_PreviewMouseWheel(object sender, MouseWheelEventArgs e) => e.Handled = !RouteList.IsDropDownOpen;
+
+    private void Folder_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new OpenFolderDialog { Title = "Dossier des routes", InitialDirectory = _settings.RoutesFolder };
+        if (dialog.ShowDialog(this) != true) return;
+        _settings.RoutesFolder = dialog.FolderName;
+        RefreshRoutes();
+        SetStatus($"Dossier des routes : {RouteList.Items.Count} route(s) trouvée(s).");
     }
 
     private void Save_Click(object sender, RoutedEventArgs e)
     {
-        var dialog = new SaveFileDialog { Filter = "Itinéraire (*.txt)|*.txt", FileName = "itineraire.txt" };
+        var dialog = new SaveFileDialog { Filter = "Itinéraire (*.txt)|*.txt", InitialDirectory = _settings.RoutesFolder };
+        dialog.FileName = Path.GetFileName(_settings.RouteFile) ?? "itineraire.txt";
+        if (_settings.RouteFile is { } current && Directory.Exists(Path.GetDirectoryName(current)))
+            dialog.InitialDirectory = Path.GetDirectoryName(current);
         if (dialog.ShowDialog(this) == true)
-            TryFile(() => { File.WriteAllText(dialog.FileName, RouteBox.Text); SetStatus("Itinéraire enregistré."); });
+            TryFile(() =>
+            {
+                File.WriteAllText(dialog.FileName, RouteBox.Text);
+                SetRouteFile(dialog.FileName, RouteBox.Text);
+                RefreshRoutes();
+                SetStatus("Itinéraire enregistré.");
+            });
     }
 
     private void TryFile(Action action)
