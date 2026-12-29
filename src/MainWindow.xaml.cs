@@ -3,10 +3,10 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Microsoft.Win32;
 
 namespace Dofleche;
@@ -28,6 +28,9 @@ public partial class MainWindow : Window
     private bool _hotkeysOk;
     private string _savedText = "";
     private bool _listing;
+    private List<RouteFile> _routes = [];
+    private string? _job;
+    private int _wheel;
 
     public MainWindow()
     {
@@ -45,7 +48,6 @@ public partial class MainWindow : Window
         if (ParseColor(_settings.ArrowColor) is null) _settings.ArrowColor = Settings.DefaultArrowColor;
         ColorBox.Text = _settings.ArrowColor;
         AddSwatches();
-        RouteList.GroupStyle.Add(new GroupStyle { HeaderTemplate = (DataTemplate)FindResource("JobHeader") });
         if (_settings.RouteFile is { } file && File.Exists(file)) TryFile(() => _savedText = File.ReadAllText(file));
         RefreshRoutes();
         _ready = true;
@@ -376,36 +378,65 @@ public partial class MainWindow : Window
     {
         _settings.RouteFile = path;
         _savedText = text;
+        _job = null; // la liste revient sur la catégorie de cette route
     }
 
-    /// <summary>Relit le dossier des routes et sélectionne celle qui est affichée.</summary>
+    /// <summary>Relit le dossier des routes, puis sélectionne la catégorie choisie et la route affichée.</summary>
     private void RefreshRoutes()
     {
-        if (RouteList.IsDropDownOpen) return;
-        List<RouteFile> routes = [];
+        if (JobList.IsDropDownOpen || RouteList.IsDropDownOpen) return;
+        _routes = [];
         var hint = "Choisis ton dossier de routes dans l'onglet Options";
         if (_settings.RoutesFolder is { } folder)
             try
             {
-                routes = RouteLibrary.List(folder);
-                hint = routes.Count > 0 ? "Choisis une route" : "Aucun fichier .txt dans le dossier des routes";
+                _routes = RouteLibrary.List(folder);
+                hint = "Aucun fichier .txt dans le dossier des routes";
             }
             catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
             {
                 hint = "Dossier des routes introuvable";
             }
         FolderText.Text = _settings.RoutesFolder ?? "Aucun dossier choisi";
+        var jobs = _routes.Select(r => r.Job).Distinct().ToList();
+        if (_job is null || !jobs.Contains(_job)) _job = DisplayedRoute()?.Job;
         _listing = true;
-        if (RouteList.ItemsSource is not ListCollectionView { SourceCollection: List<RouteFile> shown } || !shown.SequenceEqual(routes))
-        {
-            var view = new ListCollectionView(routes);
-            if (routes.Any(r => r.Job != RouteFile.NoJob)) view.GroupDescriptions.Add(new PropertyGroupDescription(nameof(RouteFile.Job)));
-            RouteList.ItemsSource = view;
-        }
-        RouteList.Tag = hint;
-        RouteList.IsEnabled = routes.Count > 0;
-        RouteList.SelectedItem = routes.Find(r => string.Equals(r.Path, _settings.RouteFile, StringComparison.OrdinalIgnoreCase));
+        SetItems(JobList, jobs);
+        JobList.SelectedItem = _job;
+        // Sans sous-dossier, il n'y a rien à séparer.
+        JobList.Visibility = jobs.Any(j => j != RouteFile.NoJob) ? Visibility.Visible : Visibility.Collapsed;
         _listing = false;
+        ShowJobRoutes(hint);
+    }
+
+    /// <summary>Remplit la liste des routes avec celles de la catégorie choisie.</summary>
+    private void ShowJobRoutes(string emptyHint = "")
+    {
+        var separated = JobList.Visibility == Visibility.Visible;
+        var routes = separated ? _routes.Where(r => r.Job == _job).ToList() : _routes;
+        _listing = true;
+        SetItems(RouteList, routes);
+        RouteList.SelectedItem = DisplayedRoute() is { } shown && routes.Contains(shown) ? shown : null;
+        RouteList.Tag = _routes.Count == 0 ? emptyHint : separated && _job is null ? "Choisis d'abord une catégorie" : "Choisis une route";
+        RouteList.IsEnabled = routes.Count > 0;
+        _listing = false;
+    }
+
+    private RouteFile? DisplayedRoute() =>
+        _routes.Find(r => string.Equals(r.Path, _settings.RouteFile, StringComparison.OrdinalIgnoreCase));
+
+    private static void SetItems<T>(ComboBox list, List<T> items)
+    {
+        if (list.ItemsSource is not List<T> shown || !shown.SequenceEqual(items)) list.ItemsSource = items;
+    }
+
+    private void JobList_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_listing || JobList.SelectedItem is not string job) return;
+        _job = job;
+        ShowJobRoutes();
+        // Choisie dans la liste ouverte : on enchaîne sur les routes.
+        if (JobList.IsDropDownOpen) Dispatcher.BeginInvoke(() => RouteList.IsDropDownOpen = true, DispatcherPriority.Input);
     }
 
     private void RouteList_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -414,8 +445,21 @@ public partial class MainWindow : Window
             Dispatcher.BeginInvoke(() => OpenRoute(route.Path)); // une fois la liste refermée
     }
 
-    // La molette au-dessus de la liste fermée changerait de route sans le vouloir.
-    private void RouteList_PreviewMouseWheel(object sender, MouseWheelEventArgs e) => e.Handled = !RouteList.IsDropDownOpen;
+    /// <summary>Un cran de molette fait défiler une ligne. Liste fermée, il changerait de route sans le vouloir : on l'ignore.</summary>
+    private void List_PreviewMouseWheel(object sender, MouseWheelEventArgs e)
+    {
+        e.Handled = true;
+        var list = (ComboBox)sender;
+        if (!list.IsDropDownOpen || list.Template.FindName("Scroll", list) is not ScrollViewer scroll) return;
+        // Un pavé tactile envoie des fractions de cran.
+        if (Math.Sign(e.Delta) != Math.Sign(_wheel)) _wheel = 0;
+        _wheel += e.Delta;
+        for (; _wheel >= Mouse.MouseWheelDeltaForOneLine; _wheel -= Mouse.MouseWheelDeltaForOneLine) scroll.LineUp();
+        for (; _wheel <= -Mouse.MouseWheelDeltaForOneLine; _wheel += Mouse.MouseWheelDeltaForOneLine) scroll.LineDown();
+    }
+
+    // Survoler une ligne coupée en bas de la liste la ferait défiler toute seule. Au clavier, il faut garder ce défilement.
+    private void ListItem_RequestBringIntoView(object sender, RequestBringIntoViewEventArgs e) => e.Handled = ((UIElement)sender).IsMouseOver;
 
     private void Folder_Click(object sender, RoutedEventArgs e)
     {
@@ -423,7 +467,7 @@ public partial class MainWindow : Window
         if (dialog.ShowDialog(this) != true) return;
         _settings.RoutesFolder = dialog.FolderName;
         RefreshRoutes();
-        SetStatus($"Dossier des routes : {RouteList.Items.Count} route(s) trouvée(s).");
+        SetStatus($"Dossier des routes : {_routes.Count} route(s) trouvée(s).");
     }
 
     private void Save_Click(object sender, RoutedEventArgs e)

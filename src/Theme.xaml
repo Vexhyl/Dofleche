@@ -88,10 +88,12 @@
 
     <!-- Liste déroulante ; Tag contient le texte affiché quand rien n'est choisi -->
     <Style TargetType="ComboBoxItem">
+        <!-- MaxDropDownHeight doit en être un multiple, sinon un vide reste sous la dernière ligne -->
+        <Setter Property="Height" Value="30" />
         <Setter Property="Foreground" Value="{StaticResource Text}" /><Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template"><Setter.Value>
             <ControlTemplate TargetType="ComboBoxItem">
-                <Border x:Name="B" CornerRadius="5" Padding="10,6" Background="Transparent"><ContentPresenter /></Border>
+                <Border x:Name="B" CornerRadius="5" Padding="10,0" Background="Transparent"><ContentPresenter VerticalAlignment="Center" /></Border>
                 <ControlTemplate.Triggers>
                     <Trigger Property="IsSelected" Value="True"><Setter Property="Foreground" Value="{StaticResource Accent}" /></Trigger>
                     <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="B" Property="Background" Value="{StaticResource Hover}" /></Trigger>
@@ -101,7 +103,7 @@
     </Style>
     <Style TargetType="ComboBox">
         <Setter Property="Foreground" Value="{StaticResource Text}" /><Setter Property="Cursor" Value="Hand" />
-        <Setter Property="DisplayMemberPath" Value="Name" /><Setter Property="MaxDropDownHeight" Value="360" />
+        <Setter Property="MaxDropDownHeight" Value="360" />
         <Setter Property="Template"><Setter.Value>
             <ControlTemplate TargetType="ComboBox">
                 <Grid>
@@ -113,14 +115,14 @@
                         <DockPanel>
                             <TextBlock DockPanel.Dock="Right" Text="&#xE70D;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets" FontSize="11"
                                        Foreground="{StaticResource Muted}" VerticalAlignment="Center" Margin="12,0,0,0" />
-                            <TextBlock x:Name="Label" Text="{Binding SelectedItem.Title, RelativeSource={RelativeSource TemplatedParent}}" TextTrimming="CharacterEllipsis" />
+                            <TextBlock x:Name="Label" Text="{Binding SelectedItem, RelativeSource={RelativeSource TemplatedParent}}" TextTrimming="CharacterEllipsis" />
                         </DockPanel>
                     </Border>
                     <Popup x:Name="PART_Popup" Placement="Bottom" VerticalOffset="4" AllowsTransparency="True" Focusable="False"
                            IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}}">
                         <Border Background="{StaticResource Card}" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="7" Padding="4"
-                                MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
-                            <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" /></ScrollViewer>
+                                MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}">
+                            <ScrollViewer x:Name="Scroll" MaxHeight="{TemplateBinding MaxDropDownHeight}" CanContentScroll="True" VerticalScrollBarVisibility="Auto"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" /></ScrollViewer>
                         </Border>
                     </Popup>
                 </Grid>
@@ -136,9 +138,6 @@
             </ControlTemplate>
         </Setter.Value></Setter>
     </Style>
-    <DataTemplate x:Key="JobHeader">
-        <TextBlock Text="{Binding Name}" Foreground="{StaticResource Muted}" FontSize="12" FontWeight="SemiBold" Margin="10,8,10,4" />
-    </DataTemplate>
 
     <!-- Interrupteur : libellé à gauche, bascule à droite -->
     <Style TargetType="CheckBox">

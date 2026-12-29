@@ -2,6 +2,11 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:Dofleche" Title="Dofleche"
         Width="820" Height="670" MinWidth="780" MinHeight="520" WindowStartupLocation="CenterScreen"
         Background="{StaticResource Bg}" Foreground="{StaticResource Text}" FontFamily="Segoe UI" FontSize="13">
+    <Window.Resources>
+        <Style x:Key="ListItem" TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
+            <EventSetter Event="RequestBringIntoView" Handler="ListItem_RequestBringIntoView" />
+        </Style>
+    </Window.Resources>
     <DockPanel x:Name="Root" Focusable="True" FocusVisualStyle="{x:Null}">
         <!-- Barre de suivi, visible dans tous les onglets -->
         <Border DockPanel.Dock="Bottom" Background="{StaticResource Card}">
@@ -32,8 +37,12 @@
                         <Button DockPanel.Dock="Right" Content="Enregistrer…" Click="Save_Click" />
                         <Button DockPanel.Dock="Right" Content="Ouvrir…" Click="Open_Click" Margin="0,0,8,0" />
                     </DockPanel>
-                    <ComboBox x:Name="RouteList" DockPanel.Dock="Top" Margin="0,0,0,10" SelectionChanged="RouteList_SelectionChanged"
-                              PreviewMouseWheel="RouteList_PreviewMouseWheel" AutomationProperties.Name="Mes routes" />
+                    <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <ComboBox x:Name="JobList" Width="190" Margin="0,0,8,0" Tag="Catégorie" SelectionChanged="JobList_SelectionChanged"
+                                  PreviewMouseWheel="List_PreviewMouseWheel" ItemContainerStyle="{StaticResource ListItem}" AutomationProperties.Name="Catégorie" />
+                        <ComboBox x:Name="RouteList" SelectionChanged="RouteList_SelectionChanged"
+                                  PreviewMouseWheel="List_PreviewMouseWheel" ItemContainerStyle="{StaticResource ListItem}" AutomationProperties.Name="Mes routes" />
+                    </DockPanel>
                     <TextBox x:Name="RouteBox" AcceptsReturn="True" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" FontSize="15"
                              Padding="20,6,6,6" AutomationProperties.Name="Liste des positions" />
                 </DockPanel>
@@ -127,7 +136,7 @@
                                 </StackPanel>
                             </DockPanel>
                             <TextBlock Style="{StaticResource Hint}" FontSize="12" Margin="0,14,0,0"
-                                       Text="Les fichiers .txt de ce dossier apparaissent dans la liste de l'onglet Itinéraire. Pour les séparer par métier, range-les dans des sous-dossiers :" />
+                                       Text="Les fichiers .txt de ce dossier apparaissent dans la liste de l'onglet Itinéraire. Pour les séparer par catégorie (un métier, par exemple), range-les dans des sous-dossiers :" />
                             <TextBlock Style="{StaticResource Hint}" FontFamily="Consolas" FontSize="12" Margin="12,8,0,0"
                                        Text="Bûcheron\Frênes.txt&#10;Bûcheron\Châtaigniers.txt&#10;Mineur\Fer.txt" />
                         </StackPanel>

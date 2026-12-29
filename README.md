@@ -22,8 +22,9 @@ Chaque étape est numérotée dans la marge, et celle où tu te trouves est surl
 « Continuer à l'étape » et clique sur ce bouton : les lignes vides et les commentaires ne comptent pas.
 Tu peux aussi double-cliquer sur le numéro d'une étape dans la marge.
 
-Pour changer vite de route, choisis ton dossier de routes dans l'onglet « Options » : ses fichiers `.txt` apparaissent dans la liste
-déroulante au-dessus de l'itinéraire. Pour les séparer par métier, range-les dans des sous-dossiers (par exemple `Bûcheron\Frênes.txt`).
+Pour changer vite de route, choisis ton dossier de routes dans l'onglet « Options » : ses fichiers `.txt` apparaissent dans une liste
+déroulante au-dessus de l'itinéraire. Pour les séparer par métier, range-les dans des sous-dossiers (par exemple `Bûcheron\Frênes.txt`) :
+tu choisis alors d'abord la catégorie, puis la route.
 
 Les raccourcis se changent dans l'onglet « Raccourcis » seuls ou avec Ctrl, Alt ou Maj. Une touche choisie ne marche plus ailleurs tant que Dofleche est ouvert,
 sauf F12 et les boutons de souris, qui arrivent aussi au jeu.

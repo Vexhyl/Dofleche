@@ -7,10 +7,8 @@ public sealed record RouteFile(string Path, string Name, string Job)
 {
     public const string NoJob = "Sans métier";
 
-    public string Title => Job == NoJob ? Name : $"{Job} › {Name}";
-
-    /// <summary>Texte lu par les lecteurs d'écran.</summary>
-    public override string ToString() => Title;
+    /// <summary>Texte affiché dans la liste et lu par les lecteurs d'écran.</summary>
+    public override string ToString() => Name;
 }
 
 public static class RouteLibrary
