@@ -26,6 +26,13 @@ Pour changer vite de route, choisis ton dossier de routes dans l'onglet « Optio
 déroulante au-dessus de l'itinéraire. Pour les séparer par métier, range-les dans des sous-dossiers (par exemple `Bûcheron\Frênes.txt`) :
 tu choisis alors d'abord la catégorie, puis la route.
 
+Pour partager une route sans envoyer de fichier, clique sur « Partager… » et copie un code. Pour en importer une, colle son code dans la même fenêtre.
+
+- Le **code court** (8 caractères) est facile à donner. La route est alors gardée sur le serveur de Dofleche, et toute personne qui a le code peut la lire.
+- Le **code long** contient toute la route et marche sans internet. Incomplet ou mal copié, il est refusé.
+
+Dofleche ne contacte ce serveur que pour créer ou lire un code court. Il n'enregistre ni ton adresse IP ni ton nom.
+
 Les raccourcis se changent dans l'onglet « Raccourcis » seuls ou avec Ctrl, Alt ou Maj. Une touche choisie ne marche plus ailleurs tant que Dofleche est ouvert,
 sauf F12 et les boutons de souris, qui arrivent aussi au jeu.
 
@@ -51,6 +58,9 @@ et un compteur comme `(2/5)` apparaît quand plusieurs déplacements se suivent 
 Le fond réapparaît pendant le déplacement, pour pouvoir attraper la flèche.
 
 ## Développement
+
+Le serveur des codes courts est dans `serveur` (Cloudflare Workers et D1). `node --test` le teste, `node local.mjs` le lance sur ton PC.
+Pour retirer une route, exécute dans la console D1 : `UPDATE routes SET bloquee = 1 WHERE code = 'SON_CODE'`.
 
 Il faut Windows et le SDK .NET 11.
 

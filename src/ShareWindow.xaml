@@ -1,0 +1,48 @@
+<Window x:Class="Dofleche.ShareWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Partager ou importer une route"
+        Width="560" SizeToContent="Height" ResizeMode="NoResize" ShowInTaskbar="False" WindowStartupLocation="CenterOwner"
+        Background="{StaticResource Bg}" Foreground="{StaticResource Text}" FontFamily="Segoe UI" FontSize="13">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <StackPanel Margin="20">
+        <Border Style="{StaticResource CardBox}">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Title}" Text="Partager" />
+                <TextBlock x:Name="ShareHint" Style="{StaticResource Hint}" Margin="0,4,0,10" />
+                <StackPanel x:Name="SharePanel">
+                    <TextBox x:Name="CodeBox" IsReadOnly="True" TextWrapping="Wrap" Height="76" VerticalScrollBarVisibility="Auto" FontFamily="Consolas"
+                             Tag="Choisis un type de code ci-dessous." AutomationProperties.Name="Code de la route affichée" />
+                    <CheckBox x:Name="PositionsOnlyBox" Content="Sans les notes ni les commentaires" Margin="0,12" Click="PositionsOnly_Click" />
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                        <Button x:Name="LongButton" Content="Copier un code long" Click="Long_Click" Margin="0,0,8,0" ToolTip="Il contient toute la route : il marche toujours, même sans internet" />
+                        <Button x:Name="ShortButton" Content="Copier un code court" Style="{StaticResource Primary}" Click="Short_Click" ToolTip="8 caractères ; la route est envoyée sur le serveur de Dofleche" />
+                    </StackPanel>
+                    <TextBlock x:Name="CopyStatus" Style="{StaticResource Hint}" Margin="0,10,0,0" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Border Style="{StaticResource CardBox}" Margin="0,16,0,0">
+            <StackPanel>
+                <TextBlock Style="{StaticResource Title}" Text="Importer" Margin="0,0,0,10" />
+                <TextBox x:Name="ImportBox" TextWrapping="Wrap" AcceptsReturn="True" Height="76" VerticalScrollBarVisibility="Auto" FontFamily="Consolas"
+                         TextChanged="ImportBox_TextChanged" AutomationProperties.Name="Code à importer" />
+                <TextBlock x:Name="ImportStatus" TextWrapping="Wrap" Margin="0,10,0,0" />
+                <StackPanel x:Name="ImportPanel" Visibility="Collapsed">
+                    <TextBox x:Name="PreviewBox" IsReadOnly="True" Height="110" VerticalScrollBarVisibility="Auto" FontFamily="Consolas" Margin="0,10,0,0"
+                             AutomationProperties.Name="Aperçu de la route" />
+                    <StackPanel x:Name="SavePanel">
+                        <TextBox x:Name="NameBox" Tag="Nom de la route" MaxLength="100" Margin="0,10,0,0" AutomationProperties.Name="Nom de la route" />
+                        <Grid Margin="0,10,0,0">
+                            <Grid.ColumnDefinitions><ColumnDefinition Width="190" /><ColumnDefinition /></Grid.ColumnDefinitions>
+                            <ComboBox x:Name="CategoryList" SelectionChanged="CategoryList_SelectionChanged" AutomationProperties.Name="Catégorie" />
+                            <TextBox x:Name="CategoryBox" Grid.Column="1" Tag="Nom de la catégorie" MaxLength="100" Margin="8,0,0,0" Visibility="Hidden"
+                                     AutomationProperties.Name="Nom de la nouvelle catégorie" />
+                        </Grid>
+                    </StackPanel>
+                    <Button x:Name="ImportButton" HorizontalAlignment="Right" Style="{StaticResource Primary}" Margin="0,12,0,0" Click="Import_Click" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+    </ScrollViewer>
+</Window>

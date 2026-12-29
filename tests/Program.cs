@@ -75,6 +75,43 @@ Eq("version du fichier égale au tag", Installer.ParseVersion("v1.0.0"), Install
 Eq("1.10 plus récent que 1.9", true, Installer.ParseVersion("v1.10.0") > Installer.ParseVersion("v1.9.0"));
 Eq("version illisible", null, Installer.ParseVersion("abc"));
 
+const string noted = "# Titre\n[4,-18] - Zaap\n[5,-18] #12\n\n[5,-17] 2 érables, 1 if\n# milieu\n[4,-17]\n[5,-17]\n[-104,120] Banque\n[-104,120]\n[-103,120]\n";
+var code = RouteCode.Encode(noted);
+string Error(string input) { try { RouteCode.Decode(input); return "accepté"; } catch (RouteCodeException e) { return e.Message; } }
+Eq("code : aller-retour", "# Titre\n[4,-18] Zaap\n[5,-18] #12\n\n[5,-17] 2 érables, 1 if\n# milieu\n[4,-17]\n[5,-17]\n[-104,120] Banque\n[-104,120]\n[-103,120]",
+    RouteCode.Decode(code).ReplaceLineEndings("\n"));
+Eq("code sans les notes", "[4,-18]\n[5,-18]\n[5,-17]\n[4,-17]\n[5,-17]\n[-104,120]\n[-104,120]\n[-103,120]", RouteCode.Decode(RouteCode.Encode(noted, notes: false)).ReplaceLineEndings("\n"));
+Eq("code entouré et coupé en lignes", RouteCode.Decode(code), RouteCode.Decode($"Ma route : `{code[..20]}\r\n  {code[20..]}` bonne récolte !"));
+Eq("code coupé", "Il manque 10 caractères à la fin : recopie le code en entier.", Error(code[..^10]));
+Eq("code coupé d'un caractère", "Il manque 1 caractère à la fin : recopie le code en entier.", Error(code[..^1]));
+Eq("code coupé dans l'en-tête", "Le code est coupé : recopie-le en entier.", Error(code[..9]));
+Eq("code sans son début", "Ce n'est pas un code Dofleche : un code court a 8 caractères, un code long commence par DOF1-.", Error(code[4..]));
+Eq("code d'une autre version", "Ce code vient d'une autre version de Dofleche. Lance Updater.exe, puis réessaie.", Error("DOF2-" + code[5..]));
+Eq("aucun caractère faux ne passe", 0, Enumerable.Range(5, code.Length - 5).Count(i =>
+    Error(code[..i] + (code[i] == 'A' ? 'B' : 'A') + code[(i + 1)..]) == "accepté" || Error(code[..i] + "é" + code[(i + 1)..]) == "accepté"));
+Eq("aucune coupure ne passe", 0, Enumerable.Range(0, code.Length).Count(i => Error(code[..i]) == "accepté"));
+Eq("aucune inversion ne passe", 0, Enumerable.Range(5, code.Length - 6).Count(i =>
+    code[i] != code[i + 1] && Error(code[..i] + code[i + 1] + code[i] + code[(i + 2)..]) == "accepté"));
+foreach (var (typed, read) in new[] { ("AS4896GF", "AS4896GF"), (" as48-96gf\r\n", "AS4896GF"), ("AS4896G", null), ("AS4896GFF", null), ("AS4896G0", null), ("DOF1-AAM", null) })
+    Eq($"code court '{typed.Trim()}'", read, RouteServer.ReadShortCode(typed));
+var random = new Random(1);
+var mismatches = 0;
+for (var n = 0; n < 500; n++)
+{
+    int x = random.Next(-999, 1000), y = random.Next(-999, 1000);
+    var lines = new List<string>();
+    for (var i = random.Next(2, 120); i > 0; i--)
+    {
+        lines.Add($"[{x},{y}]{(random.Next(4) == 0 ? $" note {random.Next(99)} é→" : "")}");
+        if (random.Next(10) == 0) (x, y) = (random.Next(-999, 1000), random.Next(-999, 1000));
+        else if (random.Next(2) == 0) x = Math.Clamp(x + random.Next(-1, 2), -999, 999);
+        else y = Math.Clamp(y + random.Next(-1, 2), -999, 999);
+    }
+    var route = string.Join(Environment.NewLine, lines);
+    if (RouteCode.Decode(RouteCode.Encode(route)) != route) mismatches++;
+}
+Eq("500 routes au hasard retrouvées", 0, mismatches);
+
 var temp = Directory.CreateTempSubdirectory("dofleche-tests-").FullName;
 try
 {
@@ -109,6 +146,14 @@ try
     Directory.CreateDirectory(Path.Combine(routes, "Vide"));
     Eq("routes triées par métier", "Général/Divers, Bûcheron/châtaigniers, Bûcheron/Frênes, Mineur/Fer",
         string.Join(", ", RouteLibrary.List(routes).Select(r => $"{r.Job}/{r.Name}")));
+
+    string SaveError(string job, string name) { try { RouteLibrary.SaveNew(routes, job, name, "1,2"); return "accepté"; } catch (ArgumentException e) { return e.Message; } }
+    Eq("route importée", Path.Combine(routes, "Alchimiste", "Sauge.txt"), RouteLibrary.SaveNew(routes, "Alchimiste", " Sauge.txt ", "3,4"));
+    Eq("contenu importé", "3,4", File.ReadAllText(Path.Combine(routes, "Alchimiste", "Sauge.txt")));
+    Eq("import dans Général", Path.Combine(routes, "Neuf.txt"), RouteLibrary.SaveNew(routes, RouteFile.NoJob, "Neuf", "3,4"));
+    Eq("route existante gardée", "« Fer » existe déjà dans cette catégorie : choisis un autre nom.", SaveError("Mineur", "Fer"));
+    foreach (var name in new[] { "", "..", "../evade", "a:b", "CON", "com1", "fin." }) Eq($"nom refusé '{name}'", false, SaveError("Mineur", name) == "accepté");
+    foreach (var job in new[] { "", "..", "a/b", @"C:\\x" }) Eq($"catégorie refusée '{job}'", false, SaveError(job, "Bon") == "accepté");
 
     var a = App("a");
     Installer.Apply(good, a);

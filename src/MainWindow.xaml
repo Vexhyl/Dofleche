@@ -38,6 +38,8 @@
                         <Button DockPanel.Dock="Right" Content="Ouvrir…" Click="Open_Click" Margin="0,0,8,0" />
                     </DockPanel>
                     <DockPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                        <Button DockPanel.Dock="Right" Content="Partager…" Click="Share_Click" Margin="8,0,0,0"
+                                ToolTip="Copier le code de cette route, ou importer une route à partir d'un code" />
                         <ComboBox x:Name="JobList" Width="190" Margin="0,0,8,0" Tag="Catégorie" SelectionChanged="JobList_SelectionChanged"
                                   PreviewMouseWheel="List_PreviewMouseWheel" ItemContainerStyle="{StaticResource ListItem}" AutomationProperties.Name="Catégorie" />
                         <ComboBox x:Name="RouteList" SelectionChanged="RouteList_SelectionChanged"

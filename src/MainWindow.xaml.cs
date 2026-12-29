@@ -357,9 +357,7 @@ public partial class MainWindow : Window
 
     private void OpenRoute(string path)
     {
-        if (!HasUnsavedText || MessageBox.Show(this,
-                $"L'itinéraire affiché n'est pas enregistré. L'abandonner et ouvrir « {Path.GetFileNameWithoutExtension(path)} » ?",
-                "Dofleche", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes)
+        if (CanReplaceText($"« {Path.GetFileNameWithoutExtension(path)} »"))
             TryFile(() =>
             {
                 var text = File.ReadAllText(path);
@@ -369,6 +367,25 @@ public partial class MainWindow : Window
             });
         RefreshRoutes(); // remet la sélection sur la route affichée si l'ouverture n'a pas eu lieu
     }
+
+    private void Share_Click(object sender, RoutedEventArgs e)
+    {
+        var window = new ShareWindow(RouteBox.Text, _settings.RoutesFolder, _routes.Select(r => r.Job), DisplayedRoute()?.Job) { Owner = this };
+        if (window.ShowDialog() != true) return;
+        if (window.ImportedPath is { } path) OpenRoute(path);
+        else if (CanReplaceText("la route importée"))
+        {
+            _settings.RouteFile = null;
+            _savedText = "";
+            RouteBox.Text = window.ImportedText!;
+            StartRoute(0);
+            RefreshRoutes();
+        }
+    }
+
+    private bool CanReplaceText(string route) =>
+        !HasUnsavedText || MessageBox.Show(this, $"L'itinéraire affiché n'est pas enregistré. L'abandonner et ouvrir {route} ?",
+            "Dofleche", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No) == MessageBoxResult.Yes;
 
     private bool HasUnsavedText =>
         !string.IsNullOrWhiteSpace(RouteBox.Text) && RouteBox.Text.ReplaceLineEndings() != _savedText.ReplaceLineEndings();

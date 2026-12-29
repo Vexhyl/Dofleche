@@ -1,0 +1,25 @@
+name = "dofleche"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+preview_urls = false
+
+# Rien n'est journalisé : ni les adresses IP, ni les codes demandés.
+[observability]
+enabled = false
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dofleche"
+database_id = "bbf9cbad-67ed-4eca-b9ca-8a392b5e8d9b"
+
+# Par adresse IP et par minute. L'adresse sert seulement au compteur de Cloudflare, elle n'est pas enregistrée.
+[[ratelimits]]
+name = "PARTAGES"
+namespace_id = "1001"
+simple = { limit = 10, period = 60 }
+
+[[ratelimits]]
+name = "IMPORTS"
+namespace_id = "1002"
+simple = { limit = 60, period = 60 }

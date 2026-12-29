@@ -7,7 +7,9 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="../src/Route.cs" />
+    <Compile Include="../src/RouteCode.cs" />
     <Compile Include="../src/RouteLibrary.cs" />
+    <Compile Include="../src/RouteServer.cs" />
     <Compile Include="../updater/Installer.cs" />
   </ItemGroup>
 </Project>
