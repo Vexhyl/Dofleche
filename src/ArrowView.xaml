@@ -16,6 +16,7 @@
             <local:OutlinedText x:Name="Distance" Size="20" Bold="True" />
             <local:OutlinedText x:Name="Position" Size="16" Fill="#FFC83D" />
             <local:OutlinedText x:Name="Note" Size="13" />
+            <local:OutlinedText x:Name="NextNote" Size="13" Opacity="0.65" />
             <local:OutlinedText x:Name="Progress" Size="11" />
         </StackPanel>
     </Border>

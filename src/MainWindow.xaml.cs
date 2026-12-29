@@ -64,7 +64,7 @@ public partial class MainWindow : Window
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
         _marks = new StepMarks(RouteBox, (Brush)FindResource("Accent"), (Brush)FindResource("Muted"));
-        _marks.StepChosen += ContinueRoute;
+        _marks.StepChosen += number => ContinueRoute(number);
         RouteBox.TextChanged += (_, _) => HighlightStep(scroll: false);
         _overlay.Left = _settings.Left ?? (SystemParameters.PrimaryScreenWidth - 180) / 2;
         _overlay.Top = _settings.Top ?? 40;
@@ -116,14 +116,13 @@ public partial class MainWindow : Window
         _overlay.View.Render(_route);
         ToggleButton.IsEnabled = true;
         PreviousButton.IsEnabled = _route.Index > 0;
-        NextButton.IsEnabled = !_route.Finished;
+        NextButton.IsEnabled = true;
         RouteProgress.Maximum = _route.Steps.Count - 1;
         RouteProgress.Value = _route.Index;
-        StepBox.Text = $"{_route.Index + 1}";
         HighlightStep(scroll: !RouteBox.IsKeyboardFocused);
         SetStatus(_route.Target is { } target
             ? $"Position supposée : {_route.Current}. Prochaine étape : {target} ({_route.Heading.Text})."
-            : $"Itinéraire terminé en {_route.Current}.");
+            : $"Itinéraire terminé en {_route.Current}. Valide encore pour revenir à l'étape 1.");
     }
 
     private void HighlightStep(bool scroll)
@@ -135,10 +134,10 @@ public partial class MainWindow : Window
 
     private void Next()
     {
-        if (_route is null || _route.Finished) return;
-        _route.Advance();
+        if (_route is null) return;
+        var destination = _route.Advance();
         Refresh();
-        if (_route.Target is { } target) CopyTravel(target);
+        if (destination is not null) CopyTravel(destination);
     }
 
     private void CopyTravel(Step target)
@@ -324,25 +323,25 @@ public partial class MainWindow : Window
         if (StartRoute(0)) CopyTravel(_route!.Current);
     }
 
-    private void Continue_Click(object sender, RoutedEventArgs e) => ContinueFromBox();
-    private void StepBox_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) ContinueFromBox(); }
-
-    private void ContinueFromBox()
+    private void StepBox_KeyDown(object sender, KeyEventArgs e)
     {
+        if (e.Key != Key.Enter) return;
         _ = int.TryParse(StepBox.Text, out var number); // 0 si ce n'est pas un nombre
-        ContinueRoute(number);
+        if (ContinueRoute(number)) StepBox.Clear();
     }
 
     /// <summary>Reprend à l'étape donnée, comme si toutes les précédentes venaient d'être validées.</summary>
-    private void ContinueRoute(int number)
+    private bool ContinueRoute(int number)
     {
         var (steps, errors) = RouteParser.Parse(RouteBox.Text);
         if (errors.Count == 0 && (number < 1 || number > steps.Count))
         {
             SetStatus($"Écris un numéro d'étape entre 1 et {steps.Count}.", error: true);
-            return;
+            return false;
         }
-        if (StartRoute(number - 1) && _route!.Target is { } target) CopyTravel(target);
+        if (!StartRoute(number - 1)) return false;
+        if (_route!.Target is { } target) CopyTravel(target);
+        return true;
     }
 
     private void Next_Click(object sender, RoutedEventArgs e) => Next();

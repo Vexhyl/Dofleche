@@ -21,6 +21,17 @@ public readonly record struct Heading(int Dx, int Dy)
     /// <summary>Rotation horaire en degrés d'une flèche dessinée vers la droite.</summary>
     public double Angle => Math.Atan2(Dy, Dx) * 180 / Math.PI;
 
+    /// <summary>La direction seule : « ← », ou « ← ↑ » pour un trajet dans les deux sens.</summary>
+    public string Arrows
+    {
+        get
+        {
+            var x = Dx > 0 ? "→" : Dx < 0 ? "←" : "";
+            var y = Dy > 0 ? "↓" : Dy < 0 ? "↑" : "";
+            return IsZero ? "●" : $"{x} {y}".Trim();
+        }
+    }
+
     public string Text
     {
         get
@@ -54,6 +65,15 @@ public sealed class Route
     public string PositionText => Heading.Distance > 1 ? $"{Current} → {Target}" : $"{Current}";
 
     /// <summary>
+    /// Direction et note de la prochaine étape : « 1 ↑ 2 sauges ». Pour la carte voisine, le trajet reste affiché même sans note ;
+    /// au-delà, il a sa propre ligne et seule sa direction est rappelée ici.
+    /// </summary>
+    public string NextNoteText =>
+        Target is not { } target ? ""
+        : Heading.Distance == 1 ? $"1 {Heading.Arrows} {target.Note}".TrimEnd()
+        : target.Note.Length > 0 ? $"{Heading.Arrows} {target.Note}" : "";
+
+    /// <summary>
     /// Rang du déplacement en cours parmi les déplacements d'une carte qui se suivent dans la même direction :
     /// (2, 5) pour le 2e sur 5. (0, 0) si la prochaine étape n'est pas la carte voisine.
     /// </summary>
@@ -71,7 +91,18 @@ public sealed class Route
 
     private Heading HeadingFrom(int index) => new(Steps[index + 1].X - Steps[index].X, Steps[index + 1].Y - Steps[index].Y);
 
-    public void Advance() { if (!Finished) Index++; }
+    /// <summary>
+    /// Passe à l'étape suivante, ou revient à la première après l'arrivée. Renvoie la position où aller ensuite,
+    /// ou null à l'arrivée : après une boucle, c'est le départ, sauf si la dernière étape y ramenait déjà.
+    /// </summary>
+    public Step? Advance()
+    {
+        var last = Current;
+        var loops = Finished;
+        Index = loops ? 0 : Index + 1;
+        return loops && (last.X, last.Y) != (Current.X, Current.Y) ? Current : Target;
+    }
+
     public void Back() { if (Index > 0) Index--; }
 }
 

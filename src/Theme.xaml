@@ -70,6 +70,7 @@
         </Setter.Value></Setter>
     </Style>
 
+    <!-- Tag contient le texte affiché en fond quand le champ est vide -->
     <Style TargetType="TextBox">
         <Setter Property="Foreground" Value="{StaticResource Text}" /><Setter Property="Background" Value="{StaticResource Field}" />
         <Setter Property="CaretBrush" Value="{StaticResource Accent}" /><Setter Property="SelectionBrush" Value="{StaticResource Accent}" />
@@ -77,9 +78,16 @@
         <Setter Property="Template"><Setter.Value>
             <ControlTemplate TargetType="TextBox">
                 <Border x:Name="B" CornerRadius="7" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1">
-                    <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" />
+                    <Grid>
+                        <!-- La marge intérieure est appliquée deux fois, comme pour le texte saisi. Hidden : le champ garde la largeur de ce texte. -->
+                        <Border x:Name="Hint" Margin="{TemplateBinding Padding}" Padding="{TemplateBinding Padding}" IsHitTestVisible="False" Visibility="Hidden">
+                            <TextBlock Text="{TemplateBinding Tag}" Foreground="{StaticResource Muted}" Margin="2,0" VerticalAlignment="Center" />
+                        </Border>
+                        <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}" />
+                    </Grid>
                 </Border>
                 <ControlTemplate.Triggers>
+                    <Trigger Property="Text" Value=""><Setter TargetName="Hint" Property="Visibility" Value="Visible" /></Trigger>
                     <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="B" Property="BorderBrush" Value="{StaticResource Accent}" /></Trigger>
                 </ControlTemplate.Triggers>
             </ControlTemplate>
