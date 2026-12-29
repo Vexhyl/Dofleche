@@ -96,7 +96,7 @@ try
         File.WriteAllText(Path.Combine(routes, file), "1,2");
     }
     Directory.CreateDirectory(Path.Combine(routes, "Vide"));
-    Eq("routes triées par métier", "Bûcheron/châtaigniers, Bûcheron/Frênes, Mineur/Fer, Sans métier/Divers",
+    Eq("routes triées par métier", "Général/Divers, Bûcheron/châtaigniers, Bûcheron/Frênes, Mineur/Fer",
         string.Join(", ", RouteLibrary.List(routes).Select(r => $"{r.Job}/{r.Name}")));
 
     var a = App("a");
