@@ -2,7 +2,17 @@
 
 Affiche une flèche vers la prochaine étape d'un itinéraire que tu as saisi. Tu valides chaque étape toi-même.
 
-Le programme ne lit ni l'écran, ni la mémoire, ni le réseau, et n'envoie ni clic ni touche au jeu.
+Le programme ne lit ni l'écran, ni la mémoire du jeu, ni ses échanges réseau, et n'envoie ni clic ni touche au jeu.
+
+## Fonctionnalités
+
+- Une flèche par-dessus le jeu vers la prochaine étape, avec le nombre de cartes et tes notes.
+- La commande `/travel` de l'étape suivante copiée automatiquement, prête à coller dans le chat.
+- Une liste de tes routes, rangées par catégorie (un métier, par exemple).
+- Le partage d'une route avec un code court ou long.
+- La reprise à n'importe quelle étape, et le retour à l'étape 1 une fois la route finie.
+- Une flèche réglable : couleur, contour, fond, taille, opacité et position.
+- Des raccourcis au choix, au clavier ou à la souris.
 
 ## Installation
 
@@ -14,27 +24,45 @@ les fichiers en gardant tes réglages.
 
 ## Utilisation
 
+### Suivre une route
+
 1. Lance `Dofleche.exe`.
-2. Écris une position par ligne, par exemple `[4,-18] Zaap`. La première ligne est ta position de départ.
-3. Clique sur « Démarrer l'itinéraire ».
+2. Choisis une route dans la liste, ou écris une position par ligne, par exemple `[4,-18] Zaap`. La première ligne est le départ.
+   Quand tu choisis une route, la commande pour aller au départ (par exemple `/travel 4 -18`) est copiée : colle-la dans le chat du jeu.
+3. Une fois au départ, clique sur « Démarrer l'itinéraire » : la commande de l'étape suivante est copiée.
+4. À chaque étape atteinte, clique sur « Étape validée » ou utilise le raccourci : la commande de l'étape suivante est copiée.
 
-Chaque étape est numérotée dans la marge, et celle où tu te trouves est surlignée. Pour reprendre en cours de route, écris son numéro dans la case
-« Continuer à l'étape » et appuie sur Entrée : les lignes vides et les commentaires ne comptent pas.
-Tu peux aussi double-cliquer sur le numéro d'une étape dans la marge.
+Tu peux ainsi rejoindre le départ à ta façon, par un zaap par exemple, sans décaler la suite. Si tu écris la route toi-même, va au départ avant de démarrer.
 
-Pour changer vite de route, choisis ton dossier de routes dans l'onglet « Options » : ses fichiers `.txt` apparaissent dans une liste
-déroulante au-dessus de l'itinéraire. Pour les séparer par métier, range-les dans des sous-dossiers (par exemple `Bûcheron\Frênes.txt`) :
-tu choisis alors d'abord la catégorie, puis la route.
+À la dernière étape, valide encore une fois pour revenir à l'étape 1 : la commande du départ est copiée. Une fois sur place,
+clique de nouveau sur « Démarrer l'itinéraire » pour copier celle de l'étape suivante.
 
-Pour partager une route sans envoyer de fichier, clique sur « Partager… » et copie un code. Pour en importer une, colle son code dans la même fenêtre.
+Chaque étape est numérotée dans la marge, et celle où tu te trouves est surlignée. Pour reprendre en cours de route, double-clique sur son numéro,
+ou écris-le dans la case « Continuer à l'étape » et appuie sur Entrée. Les lignes vides et les commentaires ne comptent pas.
+
+### Lire la flèche
+
+La flèche s'affiche quand l'étape est sur une carte voisine. Au-delà, une tête de dragodinde la remplace, avec le trajet en dessous
+(par exemple `← 1   ↑ 2`), sans tenir compte des obstacles. Le jeu doit être en fenêtré ou plein écran fenêtré.
+
+Sous la position s'affiche la note de la carte où tu es, puis la direction et la note de la prochaine étape (par exemple `1 ↑ 2 sauges`).
+
+### Ranger ses routes
+
+Choisis ton dossier de routes dans l'onglet « Options » : ses fichiers `.txt` apparaissent dans une liste déroulante au-dessus de l'itinéraire.
+Pour les séparer par catégorie, range-les dans des sous-dossiers (par exemple `Bûcheron\Frênes.txt`) : tu choisis alors d'abord la catégorie, puis la route.
+
+### Partager une route
+
+Clique sur « Partager… » et copie un code, sans envoyer de fichier. Pour importer une route, colle son code dans la même fenêtre.
 
 - Le **code court** (8 caractères) est facile à donner. La route est alors gardée sur le serveur de Dofleche, et toute personne qui a le code peut la lire.
 - Le **code long** contient toute la route et marche sans internet. Incomplet ou mal copié, il est refusé.
 
-Dofleche ne contacte ce serveur que pour créer ou lire un code court. Il n'enregistre ni ton adresse IP ni ton nom.
+Tu peux retirer les notes et les commentaires avant de partager. Dofleche ne contacte ce serveur que pour créer ou lire un code court.
+Il n'enregistre ni ton adresse IP ni ton nom.
 
-Les raccourcis se changent dans l'onglet « Raccourcis » seuls ou avec Ctrl, Alt ou Maj. Une touche choisie ne marche plus ailleurs tant que Dofleche est ouvert,
-sauf F12 et les boutons de souris, qui arrivent aussi au jeu.
+### Raccourcis
 
 | Raccourci par défaut | Action |
 |---|---|
@@ -42,20 +70,17 @@ sauf F12 et les boutons de souris, qui arrivent aussi au jeu.
 | Ctrl+F9 | Étape précédente |
 | Ctrl+F8 | Afficher / masquer la flèche |
 
-Quand tu cliques sur « Démarrer l'itinéraire », la commande pour aller à la première position (par exemple `/travel 4 -18`) est copiée
-dans le presse-papiers. Quand tu valides une étape, c'est celle de l'étape suivante. Il te reste à la coller dans le chat du jeu.
-À l'arrivée, valide encore une fois pour revenir à l'étape 1.
+Ils se changent dans l'onglet « Raccourcis », seuls ou avec Ctrl, Alt ou Maj. Une touche choisie ne marche plus ailleurs tant que Dofleche est ouvert,
+sauf F12 et les boutons de souris, qui arrivent aussi au jeu.
 
-La flèche s'affiche quand l'étape est sur une carte voisine. Au-delà, une tête de dragodinde la remplace, avec le trajet en dessous
-(par exemple `← 1   ↑ 2`), sans tenir compte des obstacles. Le jeu doit être en fenêtré ou plein écran fenêtré.
+### Personnaliser la flèche
 
-Sous la position s'affiche la note de la carte où tu es, puis le trajet et la note de la prochaine étape (par exemple `1 ↑ 2 sauges`).
-
-Dans l'onglet « Flèche », tu peux choisir la couleur, retirer le contour noir et retirer le fond noir en gardant
+Dans l'onglet « Flèche », tu peux choisir la couleur, la taille et l'opacité, retirer le contour noir et retirer le fond noir en gardant
 les infos (« Sans fond noir ») ou en les cachant aussi (« Flèche seule »).
 Avec « Flèche seule », le trajet (par exemple `← 1   ↑ 2`) reste affiché si l'étape est à plus d'une carte,
 et un compteur comme `(2/5)` apparaît quand plusieurs déplacements se suivent dans la même direction.
-Le fond réapparaît pendant le déplacement, pour pouvoir attraper la flèche.
+
+Pour déplacer la flèche, coche « Déplacer la flèche à la souris » : le fond réapparaît pendant ce temps, pour pouvoir l'attraper.
 
 ## Développement
 

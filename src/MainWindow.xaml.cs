@@ -318,9 +318,18 @@ public partial class MainWindow : Window
         ApplyLook();
     }
 
+    // Le joueur est au départ : choisir la route lui en a donné la commande.
     private void Start_Click(object sender, RoutedEventArgs e)
     {
-        if (StartRoute(0)) CopyTravel(_route!.Current);
+        if (StartRoute(0)) CopyTravel(_route!.Target ?? _route.Current);
+    }
+
+    /// <summary>Affiche la route qui vient d'être choisie et copie la commande pour aller à son départ.</summary>
+    private void GoToStart()
+    {
+        if (!StartRoute(0)) return;
+        SetStatus($"Va au départ : {_route!.Current}. Une fois sur place, clique sur « Démarrer l'itinéraire ».");
+        CopyTravel(_route.Current);
     }
 
     private void StepBox_KeyDown(object sender, KeyEventArgs e)
@@ -363,7 +372,7 @@ public partial class MainWindow : Window
                 var text = File.ReadAllText(path);
                 SetRouteFile(path, text);
                 RouteBox.Text = text;
-                StartRoute(0);
+                GoToStart();
             });
         RefreshRoutes(); // remet la sélection sur la route affichée si l'ouverture n'a pas eu lieu
     }
@@ -378,7 +387,7 @@ public partial class MainWindow : Window
             _settings.RouteFile = null;
             _savedText = "";
             RouteBox.Text = window.ImportedText!;
-            StartRoute(0);
+            GoToStart();
             RefreshRoutes();
         }
     }
