@@ -44,7 +44,7 @@ public partial class MainWindow : Window
         ArrowOnlyBox.IsChecked = _settings.ArrowOnly;
         NoBackgroundBox.IsChecked = _settings.NoBackground;
         OutlineBox.IsChecked = _settings.Outline;
-        Preview.Render(new Route([new(4, -18, ""), new(7, -18, "Zaap")]));
+        Preview.Render(new Route([new(1, -18, ""), new(4, -18, "Banque")]));
         if (ParseColor(_settings.ArrowColor) is null) _settings.ArrowColor = Settings.DefaultArrowColor;
         ColorBox.Text = _settings.ArrowColor;
         AddSwatches();

@@ -27,7 +27,7 @@ les fichiers en gardant tes réglages.
 ### Suivre une route
 
 1. Lance `Dofleche.exe`.
-2. Choisis une route dans la liste, ou écris une position par ligne, par exemple `[4,-18] Zaap`. La première ligne est le départ.
+2. Choisis une route dans la liste, ou écris une position par ligne, par exemple `[4,-18] Banque`. La première ligne est le départ.
    Quand tu choisis une route, la commande pour aller au départ (par exemple `/travel 4 -18`) est copiée : colle-la dans le chat du jeu.
 3. Une fois au départ, clique sur « Démarrer l'itinéraire » : la commande de l'étape suivante est copiée.
 4. À chaque étape atteinte, clique sur « Étape validée » ou utilise le raccourci : la commande de l'étape suivante est copiée.

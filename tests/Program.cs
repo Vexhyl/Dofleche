@@ -16,8 +16,8 @@ foreach (var s in new[] { "[4,-18]", "4,-18", "4 -18", "/travel 4 -18", " [ 4 ; 
     var (st, _) = RouteParser.Parse(s + "\n0,0");
     Eq($"format '{s.Trim()}'", new Step(4, -18, ""), st[0]);
 }
-Eq("note", "Zaap", RouteParser.Parse("[4,-18] - Zaap\n0,0").Steps[0].Note);
-Eq("commande sans la note", "/travel 4 -18", RouteParser.Parse("[4,-18] - Zaap 12\n0,0").Steps[0].TravelCommand);
+Eq("note", "Banque", RouteParser.Parse("[4,-18] - Banque\n0,0").Steps[0].Note);
+Eq("commande sans la note", "/travel 4 -18", RouteParser.Parse("[4,-18] - Banque 12\n0,0").Steps[0].TravelCommand);
 Eq("commentaires et vides ignorés", 2, RouteParser.Parse("# titre\n\n1,2\n3,4\n").Steps.Count);
 var spaced = "# titre\r\n[1,2]\r\n\r\n[3,4] Zaap\r\n# note\r\n\r\n[5,6]";
 Eq("ligne de la 1re étape", 1, RouteParser.LineOf(spaced, 0, new(1, 2, "")));
@@ -46,10 +46,10 @@ Eq("première direction", new Heading(3, 0), r.Heading);
 Eq("position et destination à plus d'une carte", "[4,-18] → [7,-18]", r.PositionText);
 Eq("position seule pour la carte voisine", "[4,-18]", new Route([new(4, -18, ""), new(4, -17, "")]).PositionText);
 foreach (var (x, y, arrows) in new[] { (5, -18, "1 →"), (3, -18, "1 ←"), (4, -17, "1 ↓"), (4, -19, "1 ↑"), (1, -20, "← ↑"), (4, -18, "●") })
-    Eq($"note de la prochaine étape, direction {arrows}", $"{arrows} 2 sauges", new Route([new(4, -18, "Zaap"), new(x, y, "2 sauges")]).NextNoteText);
-Eq("carte voisine sans note", "1 ↓", new Route([new(4, -18, "Zaap"), new(4, -17, "")]).NextNoteText);
-Eq("étape lointaine sans note", "", new Route([new(4, -18, "Zaap"), new(1, -20, "")]).NextNoteText);
-Eq("pas de prochaine note à l'arrivée", "", new Route([new(4, -18, "Zaap"), new(4, -17, "2 sauges")], 1).NextNoteText);
+    Eq($"note de la prochaine étape, direction {arrows}", $"{arrows} 2 sauges", new Route([new(4, -18, "Banque"), new(x, y, "2 sauges")]).NextNoteText);
+Eq("carte voisine sans note", "1 ↓", new Route([new(4, -18, "Banque"), new(4, -17, "")]).NextNoteText);
+Eq("étape lointaine sans note", "", new Route([new(4, -18, "Banque"), new(1, -20, "")]).NextNoteText);
+Eq("pas de prochaine note à l'arrivée", "", new Route([new(4, -18, "Banque"), new(4, -17, "2 sauges")], 1).NextNoteText);
 r.Advance();
 Eq("deuxième direction", new Heading(0, 3), r.Heading);
 r.Advance();
@@ -58,7 +58,7 @@ Eq("position à l'arrivée", "[7,-15]", r.PositionText);
 var loop = new Route(r.Steps, 2);
 Eq("boucle : aller au départ", r.Steps[0], loop.Advance());
 Eq("boucle : première étape", 0, loop.Index);
-var closed = new Route([new(4, -18, "Zaap"), new(4, -17, ""), new(4, -18, "")], 1);
+var closed = new Route([new(4, -18, "Banque"), new(4, -17, ""), new(4, -18, "")], 1);
 Eq("rien à copier à l'arrivée", null, closed.Advance());
 Eq("boucle fermée : aller à la 2e étape", closed.Steps[1], closed.Advance());
 Eq("boucle fermée : première étape", 0, closed.Index);
@@ -75,10 +75,10 @@ Eq("version du fichier égale au tag", Installer.ParseVersion("v1.0.0"), Install
 Eq("1.10 plus récent que 1.9", true, Installer.ParseVersion("v1.10.0") > Installer.ParseVersion("v1.9.0"));
 Eq("version illisible", null, Installer.ParseVersion("abc"));
 
-const string noted = "# Titre\n[4,-18] - Zaap\n[5,-18] #12\n\n[5,-17] 2 érables, 1 if\n# milieu\n[4,-17]\n[5,-17]\n[-104,120] Banque\n[-104,120]\n[-103,120]\n";
+const string noted = "# Titre\n[4,-18] - Banque\n[5,-18] #12\n\n[5,-17] 2 érables, 1 if\n# milieu\n[4,-17]\n[5,-17]\n[-104,120] Banque\n[-104,120]\n[-103,120]\n";
 var code = RouteCode.Encode(noted);
 string Error(string input) { try { RouteCode.Decode(input); return "accepté"; } catch (RouteCodeException e) { return e.Message; } }
-Eq("code : aller-retour", "# Titre\n[4,-18] Zaap\n[5,-18] #12\n\n[5,-17] 2 érables, 1 if\n# milieu\n[4,-17]\n[5,-17]\n[-104,120] Banque\n[-104,120]\n[-103,120]",
+Eq("code : aller-retour", "# Titre\n[4,-18] Banque\n[5,-18] #12\n\n[5,-17] 2 érables, 1 if\n# milieu\n[4,-17]\n[5,-17]\n[-104,120] Banque\n[-104,120]\n[-103,120]",
     RouteCode.Decode(code).ReplaceLineEndings("\n"));
 Eq("code sans les notes", "[4,-18]\n[5,-18]\n[5,-17]\n[4,-17]\n[5,-17]\n[-104,120]\n[-104,120]\n[-103,120]", RouteCode.Decode(RouteCode.Encode(noted, notes: false)).ReplaceLineEndings("\n"));
 Eq("code entouré et coupé en lignes", RouteCode.Decode(code), RouteCode.Decode($"Ma route : `{code[..20]}\r\n  {code[20..]}` bonne récolte !"));

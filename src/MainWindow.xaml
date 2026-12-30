@@ -28,7 +28,7 @@
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Top" Style="{StaticResource Title}" Text="Itinéraire" />
                     <TextBlock DockPanel.Dock="Top" Style="{StaticResource Hint}" Margin="0,4,0,14"
-                               Text="Une position par ligne, avec une note facultative : [4,-18] Zaap. La première ligne est ta position de départ." />
+                               Text="Une position par ligne, avec une note facultative : [4,-18] Banque. La première ligne est ta position de départ." />
                     <DockPanel DockPanel.Dock="Bottom" Margin="0,14,0,0" LastChildFill="False">
                         <Button x:Name="StartButton" Content="Démarrer l'itinéraire" Click="Start_Click" Style="{StaticResource Primary}" />
                         <TextBox x:Name="StepBox" Margin="12,0,0,0" Padding="6,4" MaxLength="4" Tag="Continuer à l'étape…"

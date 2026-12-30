@@ -1,5 +1,5 @@
 # Exemple : la premiere ligne est ta position de depart
-[4,-18] Depart
-[7,-18] Zaap
+[4,-18] Banque
+[5,-18] Zaap
 [7,-15]
 [5,-13] Arrivee
