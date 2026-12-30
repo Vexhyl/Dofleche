@@ -89,5 +89,3 @@ Il faut Windows et le SDK .NET 11.
     dotnet run --project tests
     dotnet publish src -c Release -o app
     dotnet publish updater -c Release -o app
-
-Pour publier une version : augmente `Version` dans `Directory.Build.props`, commite, envoie sur GitHub, puis lance `publier.ps1`.
