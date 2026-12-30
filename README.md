@@ -84,9 +84,6 @@ Pour déplacer la flèche, coche « Déplacer la flèche à la souris » : le fo
 
 ## Développement
 
-Le serveur des codes courts est dans `serveur` (Cloudflare Workers et D1). `node --test` le teste, `node local.mjs` le lance sur ton PC.
-Pour retirer une route, exécute dans la console D1 : `UPDATE routes SET bloquee = 1 WHERE code = 'SON_CODE'`.
-
 Il faut Windows et le SDK .NET 11.
 
     dotnet run --project tests
